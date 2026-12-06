@@ -1,0 +1,7 @@
+class="faq-a-inner">Yes, completely free. There are no paid tiers, no subscriptions, and no hidden
+                fees. Tenachin AI is free to download and use for all Ethiopian patients.</div>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q

@@ -5,10 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Contact | Tenachin AI</title>
 <meta name="description" content="Get in touch with the Tenachin AI team."/>
+<meta property="og:title" content="Contact | Tenachin AI" />
+<meta property="og:description" content="Get in touch with the Tenachin AI team. We're a small team built in Addis Ababa." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://tenachinai.site/contact.html" />
+<meta property="og:site_name" content="Tenachin AI" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="canonical" href="https://tenachinai.site/contact.html"/>
+<link rel="alternate" hreflang="en" href="https://tenachinai.site/contact.html" />
+<link rel="alternate" hreflang="am" href="https://tenachinai.site/contact.html" />
+<link rel="alternate" hreflang="or" href="https://tenachinai.site/contact.html" />
+<link rel="alternate" hreflang="x-default" href="https://tenachinai.site/contact.html" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <link rel="icon" href="favicon.ico" sizes="32x32"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
+<link rel="manifest" href="manifest.json" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "Tenachin AI",
+      "alternateName": "ጤና AI",
+      "url": "https://tenachinai.site",
+      "logo": "https://tenachinai.site/favicon.svg",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "availableLanguage": ["Amharic", "English", "Afan Oromo"],
+        "email": "hello@tenachinai.site"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "name": "Tenachin AI",
+      "url": "https://tenachinai.site",
+      "inLanguage": ["en", "am", "or"]
+    },
+    {
+      "@type": "ContactPage",
+      "name": "Contact Tenachin AI",
+      "description": "Get in touch with the Tenachin AI team for support, privacy requests, or feedback.",
+      "url": "https://tenachinai.site/contact.html",
+      "mainEntity": {
+        "@type": "Organization",
+        "name": "Tenachin AI",
+        "email": "hello@tenachinai.site",
+        "availableLanguage": ["Amharic", "English", "Afan Oromo"]
+      }
+    }
+  ]
+}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
@@ -47,6 +96,11 @@ nav.scrolled{background:rgba(11,77,59,0.96);backdrop-filter:blur(12px);padding:1
 .nav-links{display:flex;align-items:center;gap:32px;}
 .nav-links a{color:rgba(255,255,255,0.75);font-size:14px;font-weight:500;transition:color 0.2s;}
 .nav-links a:hover{color:#fff;}
+body.lang-or .nav-links{gap:20px;}
+body.lang-or .nav-links a{font-size:12px;padding:0 4px;}
+body.lang-or .nav-cta{gap:8px;}
+body.lang-or .nav-lang-btn{font-size:12px;padding:5px 10px;}
+body.lang-or .btn-primary.btn-sm{font-size:12px;padding:10px 16px;}
 .nav-cta{display:flex;align-items:center;gap:12px;}
 .nav-lang{color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,0.2);transition:all 0.2s;}
 .nav-lang:hover{background:rgba(255,255,255,0.1);}
@@ -54,7 +108,7 @@ nav.scrolled{background:rgba(11,77,59,0.96);backdrop-filter:blur(12px);padding:1
 .nav-lang-dropdown{position:relative;display:inline-flex;align-items:center;}
 .nav-lang-btn{color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,0.2);transition:all 0.2s;display:flex;align-items:center;gap:6px;}
     .nav-lang-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
-    .lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:140px;background:var(--near-black);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r12);padding:6px;box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all 0.2s;z-index:1000;}
+    .lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:140px;background:var(--green);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r12);padding:6px;box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all 0.2s;z-index:1000;}
     .nav-lang-dropdown.open .lang-menu{opacity:1;visibility:visible;transform:translateY(0);}
 .lang-option{width:100%;display:flex;align-items:center;padding:10px 14px;border:none;background:transparent;color:rgba(255,255,255,0.75);font-size:14px;font-weight:500;text-align:left;border-radius:var(--r8);cursor:pointer;transition:all 0.15s;font-family:inherit;}
 .lang-option:hover{background:rgba(255,255,255,0.1);color:#fff;}
@@ -274,11 +328,12 @@ function toggleMobileMenu() {
   });
 }
 function toggleLangDropdown(e) {
-  e.stopPropagation();
   document.querySelector('.nav-lang-dropdown')?.classList.toggle('open');
 }
-document.addEventListener('click', () => {
-  document.querySelector('.nav-lang-dropdown')?.classList.remove('open');
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-lang-dropdown')) {
+    document.querySelector('.nav-lang-dropdown')?.classList.remove('open');
+  }
 });
 function setLanguage(lang) {
   localStorage.setItem('tenachin-lang', lang);

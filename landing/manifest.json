@@ -1,0 +1,45 @@
+{
+  "name": "Tenachin AI",
+  "short_name": "Tenachin AI",
+  "description": "AI-powered diabetes companion for Ethiopian patients. Free. Private. Built in Addis Ababa.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B4D3B",
+  "theme_color": "#0B4D3B",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "favicon.ico",
+      "sizes": "32x32",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["health", "medical", "fitness"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Download App",
+      "short_name": "Download",
+      "description": "Download Tenachin AI for Android or iOS",
+      "url": "/#cta",
+      "icons": [{ "src": "favicon.svg", "sizes": "192x192" }]
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": []
+}

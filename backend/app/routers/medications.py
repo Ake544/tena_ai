@@ -13,13 +13,7 @@ import re
 logger = logging.getLogger(__name__)
 
 
-def _split_times(t: str | None) -> list[str]:
-    if not t:
-        return []
-    return [x.strip() for x in t.split(",") if x.strip()]
-
-
-def _parse_time(t: str) -> list | None:
+def _parse_time_hm(t: str) -> tuple[int, int] | None:
     try:
         s = t.replace("\u202f", " ").strip()
         s = re.sub(r"\.(\d{2})", r":\1", s)
@@ -34,15 +28,32 @@ def _parse_time(t: str) -> list | None:
         if mer == "AM" and h == 12:
             h = 0
         if 0 <= h < 24 and 0 <= m < 60:
-            return [h, m]
+            return h, m
     except (ValueError, IndexError):
         pass
     logger.warning(f"Unparseable medication time: {t!r}")
     return None
 
 
+def _split_times(t: str | None) -> list[str]:
+    if not t:
+        return []
+    return [x.strip() for x in t.split(",") if x.strip()]
+
+
 def _time_sort_key(t: str) -> list:
-    return _parse_time(t) or [0, 0]
+    return list(_parse_time_hm(t)) if _parse_time_hm(t) else [0, 0]
+
+
+def _match_time(incoming: str, stored_times: list[str]) -> str | None:
+    """Find a stored time that matches the incoming time by (h, m). Returns the stored string."""
+    parsed = _parse_time_hm(incoming)
+    if parsed is None:
+        return None
+    for t in stored_times:
+        if _parse_time_hm(t) == parsed:
+            return t
+    return None
 
 
 def _validate_times(raw: str) -> None:
@@ -50,7 +61,7 @@ def _validate_times(raw: str) -> None:
     if not times:
         raise HTTPException(status_code=400, detail="At least one time is required")
     for t in times:
-        if _parse_time(t) is None:
+        if _parse_time_hm(t) is None:
             raise HTTPException(
                 status_code=400,
                 detail=f"Invalid time '{t}' — use a format like 8:00 AM or 20:00",
@@ -113,8 +124,10 @@ def mark_taken(med_id: str, time: str = Query(...), current_patient: Patient = D
     med = db.query(Medication).filter(Medication.id == med_id, Medication.patient_id == current_patient.id).first()
     if not med:
         raise HTTPException(status_code=404, detail="Medication not found")
-    if time not in _split_times(med.times):
+    stored = _match_time(time, _split_times(med.times))
+    if stored is None:
         raise HTTPException(status_code=400, detail=f"Time '{time}' is not a valid time for this medication")
+    time = stored
 
     current_taken = set(_split_times(med.taken_times))
     current_taken.add(time)
@@ -135,8 +148,10 @@ def mark_skip(med_id: str, time: str = Query(...), current_patient: Patient = De
     med = db.query(Medication).filter(Medication.id == med_id, Medication.patient_id == current_patient.id).first()
     if not med:
         raise HTTPException(status_code=404, detail="Medication not found")
-    if time not in _split_times(med.times):
+    stored = _match_time(time, _split_times(med.times))
+    if stored is None:
         raise HTTPException(status_code=400, detail=f"Time '{time}' is not a valid time for this medication")
+    time = stored
 
     current_skipped = set(_split_times(med.skipped_times))
     current_skipped.add(time)

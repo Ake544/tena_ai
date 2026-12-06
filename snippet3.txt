@@ -1,0 +1,1 @@
+class="faq-a-inner">Tenachin AI was built by <a href="https://www.linkedin.com/in/aklilu-wassie-406496332" target="_blank" rel="noopener">Aklilu Wassie</a>, an Ethiopian developer designed specifically for the Ethiopian healthcare reality including local diets and medications available in Ethiopia.<

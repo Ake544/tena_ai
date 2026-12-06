@@ -14,21 +14,150 @@
     content="AI-powered diabetes management in Amharic and English. Built for Ethiopian patients." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://tenachinai.site/og-image.png" />
+  <meta property="og:url" content="https://tenachinai.site/" />
+  <meta property="og:site_name" content="Tenachin AI" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="am_ET" />
+  <meta property="og:locale:alternate" content="om_ET" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tenachin AI | Diabetes Companion for Ethiopia" />
+  <meta name="twitter:description" content="AI-powered diabetes management in Amharic and English. Built for Ethiopian patients." />
+  <meta name="twitter:image" content="https://tenachinai.site/og-image.png" />
   <link rel="canonical" href="https://tenachinai.site/" />
+  <link rel="alternate" hreflang="en" href="https://tenachinai.site/" />
+  <link rel="alternate" hreflang="am" href="https://tenachinai.site/" />
+  <link rel="alternate" hreflang="or" href="https://tenachinai.site/" />
+  <link rel="alternate" hreflang="x-default" href="https://tenachinai.site/" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon.ico" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "MobileApplication",
-  "name": "Tenachin AI",
-  "description": "AI-powered Type 2 diabetes management app for Ethiopian patients. Available in Amharic and English.",
-  "operatingSystem": "iOS, Android",
-  "applicationCategory": "HealthApplication",
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ETB" },
-  "inLanguage": ["am", "en"]
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "Tenachin AI",
+      "alternateName": "ጤና AI",
+      "url": "https://tenachinai.site",
+      "logo": "https://tenachinai.site/favicon.svg",
+      "sameAs": [],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "",
+        "contactType": "customer support",
+        "availableLanguage": ["Amharic", "English", "Afan Oromo"],
+        "email": "hello@tenachinai.site"
+      },
+      "foundingLocation": {
+        "@type": "Place",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Addis Ababa",
+          "addressCountry": "ET"
+        }
+      },
+      "knowsLanguage": [
+        { "@type": "Language", "name": "Amharic", "alternateName": "am" },
+        { "@type": "Language", "name": "English", "alternateName": "en" },
+        { "@type": "Language", "name": "Afan Oromo", "alternateName": "or" }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "name": "Tenachin AI",
+      "alternateName": "ጤና AI",
+      "url": "https://tenachinai.site",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://tenachinai.site/?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      },
+      "inLanguage": ["en", "am", "or"]
+    },
+    {
+      "@type": "MobileApplication",
+      "name": "Tenachin AI",
+      "alternateName": "ጤና AI",
+      "description": "AI-powered Type 2 diabetes management app for Ethiopian patients. Available in Amharic, English, and Afan Oromo.",
+      "operatingSystem": "iOS, Android",
+      "applicationCategory": "HealthApplication",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ETB", "availability": "https://schema.org/InStock" },
+      "inLanguage": ["am", "en", "or"],
+      "downloadUrl": "https://tenachinai.site/#cta",
+      "installUrl": "https://tenachinai.site/tenachinai.apk",
+      "operatingSystemVersion": "iOS 13+, Android 5.0+",
+      "permissions": "Storage, Network, Notifications",
+      "featureList": [
+        "Glucose logging (6 readings/day)",
+        "AI daily health tips",
+        "Medication reminders with streak tracking",
+        "Appointment tracking with reminders",
+        "Symptom monitoring with pattern alerts",
+        "PDF doctor reports (90-day history)",
+        "Offline-first local storage",
+        "Encrypted data at rest and in transit"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Tenachin AI free to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, completely free. There are no paid tiers, no subscriptions, and no hidden fees. Tenachin AI is free to download and use for all Ethiopian patients."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work without internet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The app saves all your readings locally first. When your internet connection returns, everything syncs automatically. You never lose a reading because of poor connectivity."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it available in Amharic?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Amharic is a first-class language in Tenachin AI, not a translation. You can switch between Amharic, English, and Afan Oromo any time in settings. AI tips are generated directly in your chosen language."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it replace my doctor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and it's designed not to. Tenachin AI helps you track, learn, and remember. Your doctor makes the clinical decisions. The PDF report you generate is meant to make your doctor's time more productive, not to replace them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What phones does it work on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tenachin AI works on Android (5.0 and above) and iPhone (iOS 13 and above). For Android users without Google Play access, you can download the APK directly from this page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who built this app?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tenachin AI was built by <a href=\"https://www.linkedin.com/in/aklilu-wassie-406496332\" target=\"_blank\" rel=\"noopener\">Aklilu Wassie</a>, an Ethiopian developer designed specifically for the Ethiopian healthcare reality including local diets and medications available in Ethiopia."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
   <link
@@ -332,6 +461,26 @@
       color: #fff;
     }
 
+    /* Oromo language responsive adjustments */
+    body.lang-or .nav-links {
+      gap: 20px;
+    }
+    body.lang-or .nav-links a {
+      font-size: 12px;
+      padding: 0 4px;
+    }
+    body.lang-or .nav-cta {
+      gap: 8px;
+    }
+    body.lang-or .nav-lang-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    body.lang-or .btn-primary.btn-sm {
+      font-size: 12px;
+      padding: 10px 16px;
+    }
+
     .nav-cta {
       display: flex;
       align-items: center;
@@ -351,6 +500,99 @@
 
     .nav-lang:hover {
       background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Mobile menu panel */
+    .mobile-menu-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 85vw;
+      background: var(--near-black);
+      z-index: 99;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 80px 24px 32px;
+      gap: 24px;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .mobile-menu-panel.open {
+      transform: translateX(0);
+    }
+
+    .mobile-menu-panel .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mobile-menu-panel .nav-links a {
+      display: block;
+      padding: 16px 0;
+      font-size: 16px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: color 0.2s, padding-left 0.2s;
+    }
+
+    .mobile-menu-panel .nav-links a:hover {
+      color: var(--gold);
+      padding-left: 8px;
+    }
+
+    .mobile-menu-panel .nav-cta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-menu-panel .nav-lang-dropdown {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .mobile-menu-panel .nav-lang-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 14px 16px;
+      font-size: 15px;
+    }
+
+    .mobile-menu-panel .lang-menu {
+      position: static;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 8px;
+      padding: 8px;
+    }
+
+    .mobile-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 98;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
     }
 
     .nav-lang-dropdown {
@@ -383,7 +625,7 @@
       top: calc(100% + 8px);
       right: 0;
       min-width: 140px;
-      background: var(--near-black);
+      background: var(--green);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: var(--r12);
       padding: 6px;
@@ -429,6 +671,7 @@
       gap: 5px;
       cursor: pointer;
       padding: 4px;
+      z-index: 101;
     }
 
     .hamburger span {
@@ -437,6 +680,16 @@
       background: #fff;
       border-radius: 2px;
       transition: all 0.3s;
+    }
+
+    .hamburger.open span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    .hamburger.open span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger.open span:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
     }
 
     /* ────────────────────────────
@@ -1413,7 +1666,8 @@
       height: 20px;
       flex-shrink: 0;
       transition: transform 0.3s;
-      stroke: var(--sage);
+      stroke: var(--green);
+      stroke-width: 2.5;
     }
 
     .faq-item.open .faq-chevron {
@@ -1730,11 +1984,6 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .nav-links,
-      .nav-cta {
-        display: none;
-      }
-
       .hamburger {
         display: flex;
       }
@@ -1832,6 +2081,28 @@
       </div>
     </div>
   </nav>
+
+  <!-- Mobile menu panel -->
+  <div class="mobile-menu-overlay" onclick="closeMobileMenu()"></div>
+  <div class="mobile-menu-panel" id="mobileMenuPanel">
+    <ul class="nav-links">
+      <li><a href="#features" onclick="closeMobileMenu()">Features</a></li>
+      <li><a href="#how" onclick="closeMobileMenu()">How it works</a></li>
+      <li><a href="#who" onclick="closeMobileMenu()">Who it's for</a></li>
+      <li><a href="#faq" onclick="closeMobileMenu()">FAQ</a></li>
+    </ul>
+    <div class="nav-cta">
+      <div class="nav-lang-dropdown" onclick="toggleLangDropdown(event)">
+        <span class="nav-lang-btn" id="mobileNavLangBtn">አማርኛ</span>
+        <div class="lang-menu" id="mobileLangMenu" role="menu">
+          <button class="lang-option" data-lang="am" role="menuitem">አማርኛ</button>
+          <button class="lang-option" data-lang="en" role="menuitem">English</button>
+          <button class="lang-option" data-lang="or" role="menuitem">Afaan Oromoo</button>
+        </div>
+      </div>
+      <a href="#cta" class="btn btn-primary btn-sm" onclick="closeMobileMenu()">Download App</a>
+    </div>
+  </div>
 
   <!-- ══ HERO ══════════════════════════════════ -->
   <section id="hero" aria-labelledby="hero-title">
@@ -2265,14 +2536,13 @@
               <span class="ai-data-val" style="color:var(--gold2);">Medium</span>
             </div>
           </div>
-          <div
-            style="display:flex;align-items:center;gap:10px;margin:16px 0 10px;padding:12px;background:rgba(255,255,255,0.06);border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
-            <div
-              style="width:28px;height:28px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;">
-              ✦</div>
-            <div style="font-size:11px;color:rgba(255,255,255,0.45);">AI generates tip using your data + WHO guidelines
-            </div>
-          </div>
+           <div
+             style="display:flex;align-items:center;gap:10px;margin:16px 0 10px;padding:12px;background:rgba(255,255,255,0.06);border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+             <div
+               style="width:28px;height:28px;border-radius:8px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;">
+               ✦</div>
+             <div class="ai-note-text" style="font-size:11px;color:#fff;"></div>
+           </div>
           <div class="ai-tip-card">
             <div class="ai-tip-label">Medication · Streak reinforcement</div>
             <div class="ai-tip-text">Your 12-day streak is doing more than you feel. Every consistent Metformin dose is
@@ -2473,8 +2743,7 @@
               </svg>
             </div>
             <div class="faq-a">
-              <div class="faq-a-inner">Tenachin AI was built by an Ethiopian developer designed specifically for the
-                Ethiopian healthcare reality including local diets and medications available in Ethiopia.</div>
+              <div class="faq-a-inner">Tenachin AI was built by <a href="https://www.linkedin.com/in/aklilu-wassie-406496332" target="_blank" rel="noopener">Aklilu Wassie</a>, an Ethiopian developer designed specifically for the Ethiopian healthcare reality including local diets and medications available in Ethiopia.</div>
             </div>
           </div>
 
@@ -2608,11 +2877,23 @@
 
     /* ── Mobile menu ── */
     function toggleMobileMenu() {
-      const nav = document.querySelector('.nav-links');
-      const cta = document.querySelector('.nav-cta');
-      [nav, cta].forEach(el => {
-        if (el) el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
-      });
+      const hamburger = document.querySelector('.hamburger');
+      const panel = document.getElementById('mobileMenuPanel');
+      const overlay = document.querySelector('.mobile-menu-overlay');
+      const isOpen = panel.classList.toggle('open');
+      hamburger.classList.toggle('open', isOpen);
+      overlay.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+
+    function closeMobileMenu() {
+      const hamburger = document.querySelector('.hamburger');
+      const panel = document.getElementById('mobileMenuPanel');
+      const overlay = document.querySelector('.mobile-menu-overlay');
+      panel.classList.remove('open');
+      hamburger.classList.remove('open');
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
     }
 
     /* ── Language toggle (coming soon) ── */
@@ -2640,13 +2921,14 @@
 
     /* ── Language dropdown ── */
     function toggleLangDropdown(e) {
-      e.stopPropagation();
       const dropdown = document.querySelector('.nav-lang-dropdown');
       dropdown.classList.toggle('open');
     }
 
-    document.addEventListener('click', () => {
-      document.querySelector('.nav-lang-dropdown')?.classList.remove('open');
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-lang-dropdown')) {
+        document.querySelector('.nav-lang-dropdown')?.classList.remove('open');
+      }
     });
 
     /* ── Language switcher ── */

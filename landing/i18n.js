@@ -128,7 +128,7 @@
     updateText('.ai-data-row:nth-child(3) .ai-data-val', t.aiExplained.dataValues.metforminStreak);
     updateText('.ai-data-row:nth-child(4) .ai-data-label', t.aiExplained.dataLabels.awareness);
     updateText('.ai-data-row:nth-child(4) .ai-data-val', t.aiExplained.dataValues.awareness);
-    updateText('.ai-visual > div[style*="margin"]', t.aiExplained.aiNote);
+    updateText('.ai-note-text', t.aiExplained.aiNote);
     updateText('.ai-tip-label', t.aiExplained.tip.label);
     updateText('.ai-tip-text', t.aiExplained.tip.text);
     updateText('.ai-tip-fact', t.aiExplained.tip.fact);
@@ -235,8 +235,19 @@
 
   function updateLangUI(lang) {
     const langMap = { en: 'English', am: 'አማርኛ', or: 'Afaan Oromoo' };
-    const el = document.querySelector('.nav-lang-btn');
-    if (el) el.textContent = langMap[lang] || lang;
+    const btn = document.querySelector('.nav-lang-btn');
+    if (btn) btn.textContent = langMap[lang] || lang;
+
+    // Update dropdown to hide current language
+    const menu = document.querySelector('.lang-menu');
+    if (menu) {
+      menu.querySelectorAll('.lang-option').forEach(opt => {
+        opt.style.display = opt.dataset.lang === lang ? 'none' : 'flex';
+      });
+    }
+
+    // Add class for Oromo-specific responsive styles
+    document.body.classList.toggle('lang-or', lang === 'or');
   }
 
   // Expose globally

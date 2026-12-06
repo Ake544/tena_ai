@@ -1,0 +1,16 @@
+faq-a-inner {
+      padding: 0 24px 20px;
+      font-size: 14px;
+      color: var(--sage);
+      line-height: 1.7;
+    }
+
+    .faq-item.open .faq-a {
+      max-height: 200px;
+    }
+
+    /* ────────────────────────────
+   CTA BANNER
+──────────────────────────── */
+    #cta {
+      padd

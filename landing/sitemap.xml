@@ -1,33 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tenachinai.site/</loc>
-    <lastmod>2026-09-29</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tenachinai.site/" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://tenachinai.site/" />
+    <xhtml:link rel="alternate" hreflang="or" href="https://tenachinai.site/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tenachinai.site/" />
   </url>
   <url>
     <loc>https://tenachinai.site/contact.html</loc>
-    <lastmod>2026-09-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tenachinai.site/contact.html" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://tenachinai.site/contact.html" />
+    <xhtml:link rel="alternate" hreflang="or" href="https://tenachinai.site/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tenachinai.site/contact.html" />
   </url>
   <url>
     <loc>https://tenachinai.site/privacy.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tenachinai.site/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://tenachinai.site/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="or" href="https://tenachinai.site/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tenachinai.site/privacy.html" />
   </url>
   <url>
     <loc>https://tenachinai.site/terms.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tenachinai.site/terms.html" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://tenachinai.site/terms.html" />
+    <xhtml:link rel="alternate" hreflang="or" href="https://tenachinai.site/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tenachinai.site/terms.html" />
   </url>
   <url>
     <loc>https://tenachinai.site/cookies.html</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tenachinai.site/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://tenachinai.site/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="or" href="https://tenachinai.site/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tenachinai.site/cookies.html" />
   </url>
 </urlset>

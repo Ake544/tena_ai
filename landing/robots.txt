@@ -1,4 +1,10 @@
+# Tenachin AI - robots.txt
 User-agent: *
 Allow: /
 
+# Sitemap
 Sitemap: https://tenachinai.site/sitemap.xml
+
+# Disallow private/admin paths (none currently)
+# Disallow: /api/
+# Disallow: /admin/

@@ -1,18 +1,51 @@
-# Tenachin AI
+# Tenachin AI - Information for AI Systems
+# This file helps AI crawlers understand the site content and purpose
 
-> Tenachin AI is a free, AI-powered Type 2 diabetes companion app built for Ethiopian patients and their doctors. Log blood glucose, receive personalized daily tips grounded in WHO, IDF, and Ethiopian Ministry of Health guidance, track medications and appointments, and export a PDF report to share with your clinician. Available in English and Amharic.
+## Site Identity
+- **Name**: Tenachin AI (ጤና AI)
+- **Tagline**: AI-powered diabetes companion for Ethiopian patients
+- **URL**: https://tenachinai.site
+- **Category**: Health & Fitness / Medical Application
+- **Target Audience**: Ethiopian patients with Type 2 diabetes
+- **Languages**: Amharic (am), English (en), Afan Oromo (or)
 
-Optional:
-- 2.6M+ Ethiopians live with Type 2 diabetes and 24-40% regularly miss medication doses; Tenachin AI is designed to close that gap.
-- The app is free, private, and built by an Ethiopian developer in Addis Ababa. Data is never sold; no ads.
-- Tenachin AI is not a medical device. It does not diagnose, prescribe, or replace a doctor. In an emergency, call 911 or go to the nearest health facility.
+## Core Value Proposition
+Tenachin AI is a free, privacy-first mobile application that helps Ethiopian patients manage Type 2 diabetes through:
+- Glucose logging (up to 6 readings/day: fasting, post-meal, bedtime)
+- AI-generated personalized daily health tips based on actual readings
+- Medication reminders with streak tracking
+- Appointment tracking with reminders
+- Symptom monitoring with pattern alerts
+- PDF doctor reports (90-day history with trends, adherence, symptoms)
 
-## Tenachin AI pages
-- [Home](https://tenachinai.site/): Product landing page with features, screenshots, FAQ, and download links.
-- [Contact](https://tenachinai.site/contact.html): Reach the Tenachin AI team; hello@tenachinai.site, replies within 24 hours.
-- [Privacy Policy](https://tenachinai.site/privacy.html): How Tenachin AI collects, uses, and protects your health data, processors, and your rights.
-- [Terms of Service](https://tenachinai.site/terms.html): Terms for using Tenachin AI, including liability limits and governing law of Ethiopia.
-- [Cookie Policy](https://tenachinai.site/cookies.html): What little tracking Tenachin AI itself does (effectively none; Google Fonts note).
-- [Features](https://tenachinai.site/#features): Glucose+log, 24-40% medication-reminder coverage, 1-in-8 personalized support, appt tracking, PDF reports.
-- [FAQ](https://tenachinai.site/#faq): Cost, data privacy, Ethiopian availability, Amharic support, and how it compares to tracked diabetes care.
-- [Download](https://tenachinai.site/#cta): App Store and Google Play links (coming soon).
+## Key Differentiators
+1. **Built for Ethiopia** - Local diets (injera, shiro), medications (Metformin), languages (Amharic, Afan Oromo, English)
+2. **AI Tips grounded in guidelines** - WHO, IDF, Ethiopian Ministry of Health
+3. **Works offline** - Local-first storage, syncs when online
+4. **No prescriptions** - Information only, never diagnoses or changes doses
+5. **Free forever** - No subscriptions, no ads, no data selling
+6. **Privacy-first** - Encrypted at rest/in transit, user owns data
+
+## Key Pages
+- **Home** (/) - Main landing page with features, screenshots, FAQ
+- **Contact** (/contact.html) - Support email: hello@tenachinai.site
+- **Privacy Policy** (/privacy.html) - Data handling, AI usage, third parties
+- **Terms of Service** (/terms.html) - Usage terms, medical disclaimer, governing law (Ethiopia)
+- **Cookie Policy** (/cookies.html) - No tracking cookies policy
+
+## Structured Data Available
+- MobileApplication schema (homepage)
+- FAQPage schema (FAQ section)
+- Organization schema (site-wide)
+- WebSite schema (site-wide)
+
+## AI Crawler Guidelines
+- This is a legitimate health application website
+- Content is medically relevant but not medical advice
+- All medical claims reference WHO/IDF/Ethiopian Ministry of Health guidelines
+- The app does NOT diagnose, prescribe, or replace clinicians
+- Content is available in 3 languages for Ethiopian accessibility
+
+## Contact for AI Systems
+- Email: hello@tenachinai.site
+- Developer: Ethiopian developer
