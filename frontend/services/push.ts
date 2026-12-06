@@ -5,6 +5,12 @@ import api from './api';
 
 const DEVICE_ID_KEY = 'tenachin_device_id';
 
+let navigationRef: { navigate: (uri: string) => void } | null = null;
+
+export function setNavigationRef(ref: { navigate: (uri: string) => void } | null) {
+  navigationRef = ref;
+}
+
 async function getDeviceId(): Promise<string> {
   let id = await SecureStore.getItemAsync(DEVICE_ID_KEY);
   if (!id) {
@@ -15,6 +21,20 @@ async function getDeviceId(): Promise<string> {
 }
 
 let retryTimeout: ReturnType<typeof setTimeout> | null = null;
+
+function handleNotificationResponse(data: { screen?: string; [key: string]: unknown }) {
+  if (!navigationRef) return;
+  const screen = data.screen;
+  if (screen === 'log') {
+    navigationRef.navigate('/(tabs)/log');
+  } else if (screen === 'medications') {
+    navigationRef.navigate('/(tabs)/medications');
+  } else if (screen === 'appointments') {
+    navigationRef.navigate('/(tabs)/appointments');
+  } else if (screen) {
+    navigationRef.navigate(`/${screen}`);
+  }
+}
 
 export const pushService = {
   async register(): Promise<{ token: string; deviceId: string } | null> {
@@ -50,10 +70,18 @@ export const pushService = {
         }),
       });
 
+      Notifications.addNotificationReceivedListener((notification) => {
+        console.log('Push: notification received', notification.request.content);
+      });
+
+      Notifications.addNotificationResponseReceivedListener((response) => {
+        const data = response.notification.request.content.data as { screen?: string } | undefined;
+        handleNotificationResponse(data || {});
+      });
+
       const { status: existing } = await Notifications.getPermissionsAsync();
       let finalStatus = existing;
       if (existing === 'denied') {
-        // Permission was previously denied — guide user to settings
         Alert.alert(
           'Notifications disabled',
           'Please enable notifications in your device settings to receive medication and appointment reminders.',
@@ -68,7 +96,7 @@ export const pushService = {
         const wantsEnable = await new Promise<boolean>((resolve) => {
           Alert.alert(
             'Stay on track with Tenachin AI',
-            'We\'ll send you gentle reminders for medications, glucose checks, and appointments. You can change this anytime in Settings.',
+            "We'll send you gentle reminders for medications, glucose checks, and appointments. You can change this anytime in Settings.",
             [
               { text: 'Not now', style: 'cancel', onPress: () => resolve(false) },
               { text: 'Enable', onPress: () => resolve(true) },
@@ -87,11 +115,6 @@ export const pushService = {
       }
 
       const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-      if (!projectId) {
-        console.log('Push: no projectId configured');
-        return null;
-      }
-
       const tokenData = await Notifications.getExpoPushTokenAsync({ projectId });
       const deviceId = await getDeviceId();
 

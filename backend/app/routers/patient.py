@@ -47,19 +47,16 @@ def update_profile(payload: PatientUpdate, current_patient: Patient = Depends(ge
 
 @router.put("/push-token")
 def update_push_token(payload: PushTokenUpdate, current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
-    if payload.device_id:
-        db.query(Device).filter(
-            Device.patient_id == current_patient.id,
-            Device.device_id == payload.device_id,
-        ).update({"is_active": False}, synchronize_session=False)
+    db.query(Device).filter(
+        Device.patient_id == current_patient.id,
+    ).update({"is_active": False}, synchronize_session=False)
     device = Device(
         patient_id=current_patient.id,
         push_token=payload.push_token,
         device_id=payload.device_id,
     )
     db.add(device)
-    if not payload.device_id:
-        current_patient.push_token = payload.push_token
+    current_patient.push_token = payload.push_token
     db.commit()
     return {"status": "ok"}
 

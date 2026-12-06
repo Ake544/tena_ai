@@ -50,6 +50,15 @@ nav.scrolled{background:rgba(11,77,59,0.96);backdrop-filter:blur(12px);padding:1
 .nav-cta{display:flex;align-items:center;gap:12px;}
 .nav-lang{color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,0.2);transition:all 0.2s;}
 .nav-lang:hover{background:rgba(255,255,255,0.1);}
+
+.nav-lang-dropdown{position:relative;display:inline-flex;align-items:center;}
+.nav-lang-btn{color:rgba(255,255,255,0.6);font-size:13px;font-weight:500;cursor:pointer;padding:6px 12px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,0.2);transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+    .nav-lang-btn:hover{background:rgba(255,255,255,0.1);color:#fff;}
+    .lang-menu{position:absolute;top:calc(100% + 8px);right:0;min-width:140px;background:var(--near-black);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r12);padding:6px;box-shadow:var(--shadow-lg);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all 0.2s;z-index:1000;}
+    .nav-lang-dropdown.open .lang-menu{opacity:1;visibility:visible;transform:translateY(0);}
+.lang-option{width:100%;display:flex;align-items:center;padding:10px 14px;border:none;background:transparent;color:rgba(255,255,255,0.75);font-size:14px;font-weight:500;text-align:left;border-radius:var(--r8);cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.lang-option:hover{background:rgba(255,255,255,0.1);color:#fff;}
+
 .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
 .hamburger span{width:22px;height:2px;background:#fff;border-radius:2px;transition:all 0.3s;}
 
@@ -127,7 +136,14 @@ footer{background:#0B4D3B;padding:80px 0 40px;color:#fff;}
         <li><a href="index.html#faq">FAQ</a></li>
       </ul>
       <div class="nav-cta">
-        <span class="nav-lang" onclick="navLangComingSoon(this)">አማርኛ</span>
+          <div class="nav-lang-dropdown" onclick="toggleLangDropdown(event)">
+            <span class="nav-lang-btn" id="navLangBtn">አማርኛ</span>
+            <div class="lang-menu" id="langMenu" role="menu">
+            <button class="lang-option" data-lang="am" role="menuitem">አማርኛ</button>
+            <button class="lang-option" data-lang="en" role="menuitem">English</button>
+            <button class="lang-option" data-lang="or" role="menuitem">Afaan Oromoo</button>
+          </div>
+        </div>
         <a href="index.html#cta" class="btn btn-primary btn-sm">Download App</a>
       </div>
       <div class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
@@ -257,12 +273,24 @@ function toggleMobileMenu() {
     if (el) el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
   });
 }
-function navLangComingSoon(el) {
-  if (el.dataset.busy) return;
-  el.dataset.busy = '1';
-  el.textContent = 'Coming soon';
-  setTimeout(() => { el.textContent = 'አማርኛ'; delete el.dataset.busy; }, 1200);
+function toggleLangDropdown(e) {
+  e.stopPropagation();
+  document.querySelector('.nav-lang-dropdown')?.classList.toggle('open');
 }
+document.addEventListener('click', () => {
+  document.querySelector('.nav-lang-dropdown')?.classList.remove('open');
+});
+function setLanguage(lang) {
+  localStorage.setItem('tenachin-lang', lang);
+  if (window.TenachinI18n) window.TenachinI18n.loadLanguage(lang);
+}
+document.addEventListener('click', e => {
+  if (e.target.matches('[data-lang]')) {
+    e.preventDefault();
+    setLanguage(e.target.dataset.lang);
+  }
+});
 </script>
+<script src="i18n.js"></script>
 </body>
 </html>

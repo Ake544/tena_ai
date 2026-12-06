@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from app.core.database import get_db
-from app.core.scheduler import schedule_medication, unschedule_medication
+from app.core.scheduler import schedule_medication, unschedule_medication, trigger_reschedule_all_medications
 from app.models.patient import Patient
 from app.models.medication import Medication
 from app.schemas.medication import MedicationCreate, MedicationUpdate, MedicationResponse
@@ -150,3 +150,10 @@ def mark_skip(med_id: str, time: str = Query(...), current_patient: Patient = De
     db.commit()
     db.refresh(med)
     return med
+
+
+@router.post("/reschedule", status_code=status.HTTP_200_OK)
+def reschedule_medications(current_patient: Patient = Depends(get_current_patient)):
+    """Reschedule all medication reminder jobs in the APScheduler."""
+    trigger_reschedule_all_medications()
+    return {"status": "ok"}

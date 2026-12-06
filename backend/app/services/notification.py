@@ -14,6 +14,9 @@ EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 def send_push(push_token: str, title: str, body: str, data: dict | None = None) -> bool:
     if not push_token:
         return False
+    if not push_token.startswith("ExponentPushToken["):
+        logger.error(f"Invalid push token format: {push_token}")
+        return False
     try:
         resp = httpx.post(
             EXPO_PUSH_URL,

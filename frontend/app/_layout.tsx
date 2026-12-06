@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import '../locales/i18n';
 import MedicalDisclaimer from '../components/MedicalDisclaimer';
+import { setNavigationRef } from '../services/push';
 
 let analytics: any = null;
 try {
@@ -17,16 +18,20 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  const ref = React.useRef<any>(null);
+
   useEffect(() => {
+    setNavigationRef(ref);
     if (analytics) {
       analytics().logEvent('app_open').catch(() => {});
     }
   }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
       <MedicalDisclaimer />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false }} ref={ref}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />

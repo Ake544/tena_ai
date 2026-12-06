@@ -116,6 +116,11 @@ def reschedule_all_medications():
         db.close()
 
 
+def trigger_reschedule_all_medications():
+    """Public wrapper to reschedule medications (callable from API endpoints)."""
+    reschedule_all_medications()
+
+
 def reset_taken_today():
     db = SessionLocal()
     try:

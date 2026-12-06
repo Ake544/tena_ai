@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "index": {
+      "title": "Tenachin AI | Diabetes Companion App for Ethiopia | ጤና AI",
+      "description": "Tenachin AI is an AI-powered Type 2 diabetes management app built for Ethiopian patients. Log glucose, get personalized tips, track medications in Amharic and English.",
+      "keywords": "diabetes app Ethiopia, ye'sikuar beshita app, blood glucose tracker, Amharic diabetes app, Type 2 diabetes Ethiopia, ጤና AI",
+      "ogTitle": "Tenachin AI | Diabetes Companion for Ethiopia",
+      "ogDescription": "AI-powered diabetes management in Amharic and English. Built for Ethiopian patients.",
+      "schemaDescription": "AI-powered Type 2 diabetes management app for Ethiopian patients. Available in Amharic and English."
+    },
+    "contact": {
+      "title": "Contact | Tenachin AI",
+      "description": "Get in touch with the Tenachin AI team."
+    },
+    "privacy": {
+      "title": "Privacy Policy | Tenachin AI",
+      "description": "How Tenachin AI collects, stores, and protects your health data."
+    },
+    "terms": {
+      "title": "Terms of Service | Tenachin AI",
+      "description": "Terms of Service for Tenachin AI — the rules for using the app."
+    },
+    "cookies": {
+      "title": "Cookie Policy | Tenachin AI",
+      "description": "Cookie Policy for the Tenachin AI website."
+    }
+  },
+  "nav": {
+    "logo": "Tenachin AI",
+    "features": "Features",
+    "howItWorks": "How it works",
+    "whoItsFor": "Who it's for",
+    "faq": "FAQ",
+    "language": "አማርኛ",
+    "downloadApp": "Download App",
+    "comingSoon": "Coming soon"
+  },
+  "hero": {
+    "amharicTitle": "ጤናዎን በ AI ይቆጣጠሩ",
+    "oromoTitle": "Tenaachiin AIii bilisumma fi AI ykn qabeenya",
+    "title": "Your diabetes,<br />finally understood.",
+    "description": "Tenachin AI tracks your glucose, learns your patterns, and delivers <strong>personalized daily tips</strong> based on your actual data, in Amharic or English. Built for Ethiopian patients, by an Ethiopian developer.",
+    "appStore": "Download on the App Store",
+    "googlePlay": "Get it on Google Play",
+    "androidApk": "Direct APK",
+    "androidApkSmall": "Android users",
+    "trust": {
+      "free": "Free to use",
+      "offline": "Works offline",
+      "languages": "Amharic · English · Afan Oromo",
+      "noPrescriptions": "No prescriptions"
+    }
+  },
+  "stats": {
+    "items": [
+      {
+        "number": "2.6M+",
+        "label": "Ethiopians living with Type 2 diabetes"
+      },
+      {
+        "number": "24-40%",
+        "label": "of patients miss medication doses regularly"
+      },
+      {
+        "number": "37%",
+        "label": "fewer complications with consistent glucose tracking"
+      },
+      {
+        "number": "1 in 8",
+        "label": "Ethiopian patients receive any personalized diabetes support"
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "Everything you need",
+    "title": "Not an app. A companion.",
+    "subtitle": "Six features built around the real daily life of an Ethiopian patient, not a Silicon Valley health metric.",
+    "items": [
+      {
+        "title": "Glucose logging",
+        "description": "Log up to 6 readings a day for fasting, post-meal, and bedtime. Know exactly what your injera and shiro does to your blood sugar, in numbers."
+      },
+      {
+        "title": "AI daily tips",
+        "description": "Not generic health advice. A story-driven tip every day, written by AI based on your actual readings, medication adherence, and habits. In Amharic or English."
+      },
+      {
+        "title": "Medication reminders",
+        "description": "Never miss a Metformin dose again, even when life gets busy. Set custom times and get gentle nudges with a nightly adherence check-in."
+      },
+      {
+        "title": "Appointment tracking",
+        "description": "Add your follow-up dates and screening appointments. Get reminders 1 week before and 1 day before, so you never miss a check-up."
+      },
+      {
+        "title": "Symptom monitoring",
+        "description": "Log thirst, fatigue, headaches, vision changes, and more. The app watches for patterns and alerts you when your symptoms correlate with your glucose readings."
+      },
+      {
+        "title": "Doctor report",
+        "description": "One tap generates a clean PDF with 90 days of data, including glucose trends, medication adherence, and symptoms. Hand it to your doctor and cut the guesswork out of every visit."
+      }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "Simple to start",
+    "title": "Three steps to<br />taking control.",
+    "steps": [
+      {
+        "title": "Create your profile",
+        "description": "Answer a few questions about your diagnosis, current medications, and lifestyle. Available in Amharic or English. Takes about 4 minutes. We ask only what we need.",
+        "tag": "Amharic & English"
+      },
+      {
+        "title": "Log your daily readings",
+        "description": "Check your glucose, take your medication, log any symptoms. The app works offline. Readings sync to your history when you reconnect. No data is ever lost.",
+        "tag": "Works offline"
+      },
+      {
+        "title": "Get tips. Share with your doctor.",
+        "description": "Receive a personalized AI tip each morning. When your appointment comes, export your full history as a PDF report. No typing, no summarizing, no guessing what to tell the doctor.",
+        "tag": "AI-powered"
+      }
+    ]
+  },
+  "screenshots": {
+    "eyebrow": "See it in action",
+    "title": "Every screen, designed<br />for how you actually live.",
+    "subtitle": "Clean, fast, and comfortable for daily use, whether you're logging before breakfast or sharing with your doctor.",
+    "labels": [
+      "AI Daily Tips",
+      "Home Dashboard",
+      "History & PDF",
+      "Glucose Log"
+    ],
+    "altTexts": [
+      "AI Daily Tips screen",
+      "Home Dashboard screen",
+      "History screen",
+      "Glucose Log screen"
+    ]
+  },
+  "whoItsFor": {
+    "eyebrow": "Made for you",
+    "title": "Built for Ethiopia,<br />not adapted for it.",
+    "patients": {
+      "tag": "For patients",
+      "title": "You're managing Type 2 diabetes every single day.",
+      "amharic": "ለኢትዮጵያ ታካሚዎች",
+      "items": [
+        "You take Metformin but sometimes forget which dose you took",
+        "Your doctor asks how you've been, and you can't quite remember",
+        "You eat injera daily and wonder what it does to your readings",
+        "You want guidance in Amharic, not translated English advice"
+      ]
+    },
+    "providers": {
+      "tag": "For healthcare providers",
+      "title": "Your patients arrive with three months of history, organized.",
+      "items": [
+        "A clean PDF report with glucose trends, medication adherence, and symptoms",
+        "No app access needed. Patients bring the report to the appointment",
+        "The app does not diagnose or prescribe. It supports your clinical judgment",
+        "Recommend it to patients who struggle with recall between appointments"
+      ]
+    }
+  },
+  "aiExplained": {
+    "eyebrow": "Honest AI",
+    "title": "Tips that know<br />your body.",
+    "subtitle": "Tenachin AI doesn't give generic advice. It reads your actual data and writes something specific to you, every day.",
+    "dataLabels": {
+      "fasting": "Today's fasting",
+      "postBreakfast": "Post-breakfast",
+      "metforminStreak": "Metformin streak",
+      "awareness": "Awareness level"
+    },
+    "dataValues": {
+      "fasting": "113 mg/dL",
+      "postBreakfast": "178 mg/dL",
+      "metforminStreak": "12 days ✓",
+      "awareness": "Medium"
+    },
+    "aiNote": "AI generates tip using your data + WHO guidelines",
+    "tip": {
+      "label": "Medication · Streak reinforcement",
+      "text": "Your 12-day streak is doing more than you feel. Every consistent Metformin dose is quietly reducing how hard your liver works to flood your blood with glucose at night. Most people never see this invisible battle happening for them.",
+      "fact": "Fact: Metformin reduces hepatic glucose production by up to 30% when taken consistently for 2+ weeks."
+    },
+    "features": [
+      {
+        "title": "Progress-aware stories",
+        "description": "Missed a dose? Get a story about what happened inside your body. On a streak? Get a story about what's improving. The tip changes based on what you're actually doing."
+      },
+      {
+        "title": "Grounded in real guidelines",
+        "description": "Every tip is generated with WHO, IDF, and Ethiopian Ministry of Health guidelines embedded. The AI writes the story around facts we know are correct."
+      },
+      {
+        "title": "Never a prescription",
+        "description": "Tenachin AI gives information. It does not change your doses, diagnose conditions, or replace your doctor. That boundary is hard-coded, not just a disclaimer."
+      }
+    ]
+  },
+  "privacy": {
+    "eyebrow": "Your data",
+    "title": "Private by design.",
+    "cards": [
+      {
+        "title": "Encrypted storage",
+        "description": "All your glucose readings, medications, and health data are encrypted at rest and in transit. Nobody but you can read your data."
+      },
+      {
+        "title": "Never sold",
+        "description": "Your health data is not a product. Tenachin AI does not sell, share, or monetize your information to third parties. Ever."
+      },
+      {
+        "title": "No prescriptions",
+        "description": "Tenachin AI provides information and reminders. It does not prescribe medication, change your doses, or act as a medical professional."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Common questions.",
+    "subtitle": "Everything you need to know before downloading.",
+    "contactTitle": "Still have questions?",
+    "contactText": "Our team responds within 24 hours.",
+    "contactButton": "Email us →",
+    "items": [
+      {
+        "question": "Is Tenachin AI free to use?",
+        "answer": "Yes, completely free. There are no paid tiers, no subscriptions, and no hidden fees. Tenachin AI is free to download and use for all Ethiopian patients."
+      },
+      {
+        "question": "Does it work without internet?",
+        "answer": "Yes. The app saves all your readings locally first. When your internet connection returns, everything syncs automatically. You never lose a reading because of poor connectivity."
+      },
+      {
+        "question": "Is it available in Amharic?",
+        "answer": "Yes. Amharic is a first-class language in Tenachin AI, not a translation. You can switch between Amharic and English any time in settings. AI tips are generated directly in your chosen language."
+      },
+      {
+        "question": "Does it replace my doctor?",
+        "answer": "No, and it's designed not to. Tenachin AI helps you track, learn, and remember. Your doctor makes the clinical decisions. The PDF report you generate is meant to make your doctor's time more productive, not to replace them."
+      },
+      {
+        "question": "What phones does it work on?",
+        "answer": "Tenachin AI works on Android (5.0 and above) and iPhone (iOS 13 and above). For Android users without Google Play access, you can download the APK directly from this page."
+      },
+      {
+        "question": "Who built this app?",
+        "answer": "Tenachin AI was built by an Ethiopian developer designed specifically for the Ethiopian healthcare reality including local diets and medications available in Ethiopia."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Start tracking today.<br />It's free.",
+    "subtitle": "Join Ethiopian patients who are finally taking control of their Type 2 diabetes, one reading at a time.",
+    "appStore": "Download on the App Store",
+    "googlePlay": "Get it on Google Play",
+    "androidApk": "Direct download",
+    "androidApkSmall": "Android APK",
+    "amharic": "ይህ ጤናዎ ነው። ዛሬ ይጀምሩ።"
+  },
+  "footer": {
+    "tagline": "AI-powered diabetes companion for Ethiopian patients. Free. Private. Built in Addis Ababa.",
+    "amharic": "ጤናችን AI, ጤናዎን ይቆጣጠሩ",
+    "columns": {
+      "app": "App",
+      "about": "About",
+      "legal": "Legal"
+    },
+    "links": {
+      "features": "Features",
+      "howItWorks": "How it works",
+      "screenshots": "Screenshots",
+      "download": "Download",
+      "whoItsFor": "Who it's for",
+      "theAI": "The AI",
+      "privacy": "Privacy",
+      "faq": "FAQ",
+      "privacyPolicy": "Privacy Policy",
+      "termsOfService": "Terms of Service",
+      "cookiePolicy": "Cookie Policy",
+      "contact": "Contact"
+    },
+    "copyright": "© 2026 Tenachin AI. All rights reserved."
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Talk to us.",
+    "subtitle": "We're a small team built in Addis Ababa. Questions, feedback, or need help with the app? We read every message.",
+    "cards": {
+      "support": {
+        "tag": "General & support",
+        "title": "Email us",
+        "description": "For questions, bug reports, and feedback about Tenachin AI. We typically respond within 24 hours.",
+        "email": "hello@tenachinai.site"
+      },
+      "privacy": {
+        "tag": "Privacy & data",
+        "title": "Data requests",
+        "description": "To access, export, update, or delete your data, or for any privacy question, use the address below.",
+        "email": "hello@tenachinai.site"
+      },
+      "goodToKnow": {
+        "tag": "Good to know",
+        "title": "Before you write to us",
+        "items": [
+          "Include the email address linked to your account so we can find you faster.",
+          "We respond within 24 hours, usually much faster.",
+          "Never send passwords or sensitive health details by email."
+        ]
+      }
+    },
+    "note": {
+      "title": "Medical emergency?",
+      "text": "This is not a medical service and we cannot answer medical questions. Contact your health facility or local emergency number immediately."
+    }
+  },
+  "privacyPolicy": {
+    "eyebrow": "Privacy",
+    "title": "Privacy Policy",
+    "meta": "Last updated: September 29, 2026",
+    "sections": [
+      {
+        "title": "1. Who we are",
+        "paragraphs": [
+          "Tenachin AI (\"we\", \"our\", \"us\") is an app built for Ethiopian patients living with Type 2 diabetes. This policy explains what information the app collects, why we collect it, how it is stored and shared, and the rights you have over your own data.",
+          "For any privacy question, email us at hello@tenachinai.site."
+        ]
+      },
+      {
+        "title": "2. Information we collect",
+        "subsections": [
+          {
+            "title": "Information you give us",
+            "items": [
+              "Your name and basic profile details you provide during onboarding.",
+              "Your diabetes information, such as diagnosis details and your current medication list.",
+              "Glucose readings, symptoms, medication logs, and appointment dates you record in the app."
+            ]
+          },
+          {
+            "title": "Information we do not collect",
+            "items": [
+              "We do not collect your phone contacts, location, or files unless you choose to add something yourself.",
+              "We do not sell, rent, or trade your data to anyone. Your health data is not a product."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3. How we use your information",
+        "items": [
+          "To display your glucose history, trends, and adherence statistics back to you.",
+          "To generate your personalized daily AI tip based on your own readings and habits.",
+          "To send you reminders (medication and appointments) and one-time security codes by email.",
+          "To generate the PDF report you export for your doctor's visit."
+        ]
+      },
+      {
+        "title": "4. Artificial intelligence tips",
+        "paragraphs": [
+          "Your daily tips are generated by an AI model. Only the data needed to write a relevant tip (for example, recent glucose readings and medication adherence) is sent to our AI provider. This data is processed transiently to produce your tip, is not used to train their models, and is not sold.",
+          "Tenachin AI gives information and encouragement only. It does not diagnose, prescribe, or change your medication doses. Always follow the advice of your treating clinician."
+        ]
+      },
+      {
+        "title": "5. Where your data is stored",
+        "paragraphs": [
+          "Your data is stored on secured infrastructure operated by our hosting provider, protected with industry-standard technical measures including encryption in transit (TLS) and encryption at rest. Your readings are also saved on your own device first and sync when you are back online.",
+          "To run the service, limited data passes through these third parties:"
+        ],
+        "providers": [
+          "Resend — sends your email confirmations and one-time codes.",
+          "Groq — generates your AI daily tips.",
+          "Cloudflare R2 — object storage for backups and generated files."
+        ],
+        "note": "Each of these processors is bound to use the data only to provide the service we rely on."
+      },
+      {
+        "title": "6. Data retention",
+        "paragraphs": [
+          "We keep your account and health data for as long as your account is active. If you ask us to delete your account, we will remove your personal data. Backup copies may persist for a limited period before being automatically purged."
+        ]
+      },
+      {
+        "title": "7. Your rights",
+        "items": [
+          "Access: request a copy of the data we hold about you.",
+          "Export: take your data with you, including the PDF reports the app generates.",
+          "Correct: update or fix inaccurate information.",
+          "Delete: request deletion of your account and data."
+        ],
+        "note": "To exercise any of these rights, email hello@tenachinai.site. We respond within 30 days."
+      },
+      {
+        "title": "8. Children",
+        "paragraphs": [
+          "Tenachin AI is intended for adults aged 18 and older. It is not designed for children under 13, and we do not knowingly collect information from children."
+        ]
+      },
+      {
+        "title": "9. Changes to this policy",
+        "paragraphs": [
+          "If we make material changes to this policy, we will update the \"Last updated\" date above and, where practical, notify you in the app. Continued use of the app after changes means you accept the updated policy."
+        ]
+      },
+      {
+        "title": "10. Contact",
+        "paragraphs": [
+          "Questions about this policy or your data? Email hello@tenachinai.site."
+        ]
+      }
+    ],
+    "amharicNote": "ጥያቄ ካለዎት፣ በ hello@tenachinai.site ያግኙን።"
+  },
+  "termsOfService": {
+    "eyebrow": "Legal",
+    "title": "Terms of Service",
+    "meta": "Last updated: September 29, 2026",
+    "sections": [
+      {
+        "title": "1. Acceptance of terms",
+        "paragraphs": [
+          "By downloading, installing, or using Tenachin AI (\"the app\"), you agree to these Terms of Service. If you do not agree, please do not use the app."
+        ]
+      },
+      {
+        "title": "2. Eligibility",
+        "paragraphs": [
+          "The app is intended for adults aged 18 and older. By using it you confirm that you are at least 18 years old."
+        ]
+      },
+      {
+        "title": "3. What the app does",
+        "paragraphs": [
+          "Tenachin AI helps you log glucose readings, track medications, set appointment reminders, monitor symptoms, and generate a PDF report for your doctor. It provides daily AI-generated tips based on the data you enter."
+        ]
+      },
+      {
+        "title": "4. Not a medical device",
+        "paragraphs": [
+          "Tenachin AI is a tracking and educational tool. It does not diagnose any medical condition, does not prescribe or change medication doses, and is not a replacement for a qualified clinician.",
+          "Always follow the treatment plan given by your doctor. If you feel unwell or you are experiencing a medical emergency, contact your health facility or emergency services immediately. Never delay seeking care because of something you read in the app."
+        ]
+      },
+      {
+        "title": "5. Your responsibilities",
+        "items": [
+          "Enter your readings and health information as accurately as you can.",
+          "Keep your login details safe and do not share your account with others.",
+          "Use the app lawfully and do not attempt to disrupt, reverse-engineer, or abuse the service."
+        ]
+      },
+      {
+        "title": "6. Your data belongs to you",
+        "paragraphs": [
+          "You retain ownership of the health data you enter. We use it only to provide and improve the service, as described in our Privacy Policy, and we never sell it."
+        ]
+      },
+      {
+        "title": "7. Intellectual property",
+        "paragraphs": [
+          "The app, its design, and its software are owned by Tenachin AI. Nothing in these terms transfers any ownership of the app to you. Your data remains yours."
+        ]
+      },
+      {
+        "title": "8. Availability and changes",
+        "paragraphs": [
+          "The app is free and provided \"as is\". We may update features, fix bugs, or change the service over time. We make no guarantee that the service will be uninterrupted or error-free. We may suspend or close accounts that violate these terms."
+        ]
+      },
+      {
+        "title": "9. Disclaimer of warranties",
+        "paragraphs": [
+          "To the maximum extent permitted by law, Tenachin AI is provided without warranties of any kind, whether express or implied. Health decisions are made by you and your clinician, not by us."
+        ]
+      },
+      {
+        "title": "10. Limitation of liability",
+        "paragraphs": [
+          "To the maximum extent permitted by law, Tenachin AI is not liable for any indirect, incidental, or consequential damages arising from your use of the app, including decisions made based on the information it provides."
+        ]
+      },
+      {
+        "title": "11. Governing law",
+        "paragraphs": [
+          "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia, without regard to conflict-of-laws rules. Any disputes shall be subject to the jurisdiction of the courts of Addis Ababa."
+        ]
+      },
+      {
+        "title": "12. Changes to these terms",
+        "paragraphs": [
+          "We may update these terms from time to time. The latest version will always be available at this page, with the \"Last updated\" date at the top."
+        ]
+      },
+      {
+        "title": "13. Contact",
+        "paragraphs": [
+          "Questions about these terms? Email hello@tenachinai.site."
+        ]
+      }
+    ],
+    "amharicNote": "ጥያቄ ካለዎት፣ በ hello@tenachinai.site ያግኙን።"
+  },
+  "cookiePolicy": {
+    "eyebrow": "Legal",
+    "title": "Cookie Policy",
+    "meta": "Last updated: September 29, 2026",
+    "shortVersion": "The short version: this website does not use cookies for tracking, ads, or analytics. We keep things simple.",
+    "sections": [
+      {
+        "title": "1. What cookies are",
+        "paragraphs": [
+          "Cookies are small text files stored on your device by a website to remember preferences or track activity."
+        ]
+      },
+      {
+        "title": "2. Cookies on this website",
+        "paragraphs": [
+          "This website (the landing page and these pages) does <strong>not</strong> set cookies. We have no advertising, no visitor analytics trackers, and no third-party marketing scripts."
+        ]
+      },
+      {
+        "title": "3. Local storage in the app",
+        "paragraphs": [
+          "When using the Tenachin AI mobile app, your readings are saved on your own device first and later synced to your account. This is local data storage, not a cookie, and it stays on your phone."
+        ]
+      },
+      {
+        "title": "4. External resources",
+        "paragraphs": [
+          "This website loads fonts from Google Fonts. Serving these fonts may involve a network request to Google's servers. This is not used for tracking, and Google does not place cookies from that request for our benefit."
+        ]
+      },
+      {
+        "title": "5. Changes to this policy",
+        "paragraphs": [
+          "If we ever introduce cookies (for example, a login for the website), we will update this page and, where required, show you a consent notice before we set any."
+        ]
+      },
+      {
+        "title": "6. Contact",
+        "paragraphs": [
+          "Questions? Email hello@tenachinai.site."
+        ]
+      }
+    ]
+  },
+  "common": {
+    "emailUs": "Email us",
+    "downloadComingSoon": "Coming soon",
+    "navLangComingSoon": "Coming soon"
+  }
+}

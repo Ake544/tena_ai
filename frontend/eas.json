@@ -1,6 +1,7 @@
 {
   "cli": {
-    "version": ">= 16.5.0"
+    "version": ">= 16.5.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
@@ -20,6 +21,9 @@
       "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api.tenachinai.site"
+      },
+      "android": {
+        "buildType": "apk"
       }
     }
   }

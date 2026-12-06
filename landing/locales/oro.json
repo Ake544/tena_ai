@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "index": {
+      "title": "Tenachin AI | Appii Hordoffii Dhukkuba Sukkaaraa Itoophiyaaf | ጤና AI",
+      "description": "Tenachin AI appii to'annoo dhukkuba sukkaaraa gosa 2ffaa (Type 2) kan humna AI tiin hojjetuu fi dhukkubsattoota Itoophiyaaf qophaa'edha. Hanga sukkaaraa galmeessaa, gorsa dhuunfaa argadhaa, qorichoota keessan Afaan Oromoo, Amaariffaa fi Ingiliffaan hordofaa.",
+      "keywords": "appii dhukkuba sukkaaraa Itoophiyaa, ye'sikuar beshita app, hordoffii sukkaara dhiigaa, appii dhukkuba sukkaaraa Afaan Oromoo, dhukkuba sukkaaraa gosa 2ffaa Itoophiyaa, ጤና AI",
+      "ogTitle": "Tenachin AI | Hiriyyaa Dhukkuba Sukkaaraa Itoophiyaaf",
+      "ogDescription": "To'annoo dhukkuba sukkaaraa AI tiin deeggarame Afaan Oromoo, Amaariffaa fi Ingiliffaan. Dhukkubsattoota Itoophiyaaf kan qophaa'e.",
+      "schemaDescription": "Appii to'annoo dhukkuba sukkaaraa gosa 2ffaa kan humna AI tiin hojjetuu fi dhukkubsattoota Itoophiyaaf qophaa'e. Afaan Oromoo, Amaariffaa fi Ingiliffaan ni argama."
+    },
+    "contact": {
+      "title": "Nu Quunnamaa | Tenachin AI",
+      "description": "Garee Tenachin AI waliin quunnamaa."
+    },
+    "privacy": {
+      "title": "Imaammata Mateenyaa | Tenachin AI",
+      "description": "Akkaataa Tenachin AI odeeffannoo fayyaa keessanii itti funaanu, kuusuu fi eegu."
+    },
+    "terms": {
+      "title": "Haalawwan Tajaajilaa | Tenachin AI",
+      "description": "Haalawwan Tajaajilaa Tenachin AI — seerota itti fayyadama appichaa."
+    },
+    "cookies": {
+      "title": "Imaammata Kuukii (Cookies) | Tenachin AI",
+      "description": "Imaammata Kuukii weebsaayitii Tenachin AI."
+    }
+  },
+  "nav": {
+    "logo": "Tenachin AI",
+    "features": "Amaloota",
+    "howItWorks": "Akkamitti hojjeta",
+    "whoItsFor": "Eenyuuf qophaa'e",
+    "faq": "Gaaffiiwwan Irra Deddeebiin Gaafataman",
+    "language": "Afaan Oromoo",
+    "downloadApp": "Appii Buufadhaa",
+    "comingSoon": "Dhihootti ni dhufa"
+  },
+  "hero": {
+    "amharicTitle": "ጤናዎን በ AI ይቆጣጠሩ",
+    "oromoTitle": "Fayyaa keessan AI tiin to'adhaa",
+    "title": "Dhukkuba sukkaaraa keessan,<br />dhuma irratti hubatameera.",
+    "description": "Tenachin AI hanga sukkaara dhiigaa keessanii ni hordofa, haala qaama keessanii ni barata, akkasumas odeeffannoo keessan dhugaa irratti hundaa'uun <strong>gorsa guyyaa guyyaa dhuunfaa</strong> Afaan Oromoo, Amaariffaa ykn Ingiliffaan isiniif kenna. Ogeessa Itoophiyaatiin, dhukkubsattoota Itoophiyaaf kan hojjetame.",
+    "appStore": "App Store irraa buufadhaa",
+    "googlePlay": "Google Play irraa argadhaa",
+    "androidApk": "APK Kallattiin",
+    "androidApkSmall": "Fayyadamtoota Android tiif",
+    "trust": {
+      "free": "Bilisaan itti fayyadamaa",
+      "offline": "Interneetii malee ni hojjeta",
+      "languages": "Afaan Oromoo · Amaariffaa · English",
+      "noPrescriptions": "Qoricha hin ajaju"
+    }
+  },
+  "stats": {
+    "items": [
+      {
+        "number": "Miliyoona 2.6+",
+        "label": "Lammiilee Itoophiyaa dhukkuba sukkaaraa gosa 2ffaa waliin jiraatan"
+      },
+      {
+        "number": "24-40%",
+        "label": "dhukkubsattoonni yeroo hundaa sa'aatii qorichaa ni irraanfatu"
+      },
+      {
+        "number": "37%",
+        "label": "rakkoolee dabalataa hordoffii sukkaaraa walitti fufiinsa qabuun hir'atan"
+      },
+      {
+        "number": "Nama 8 keessaa 1",
+        "label": "dhukkubsattoota Itoophiyaa deeggarsa dhukkuba sukkaaraa dhuunfaa argatan"
+      }
+    ]
+  },
+  "features": {
+    "eyebrow": "Waan isin barbaachisu hunda",
+    "title": "Appii qofa miti. Hiriyyaa fayyaa keessaniiti.",
+    "subtitle": "Amaloota ja'a kan safartuu fayyaa biyya alaa osoo hin taane, jireenya guyyaa guyyaa dhukkubsataa Itoophiyaa dhugaa irratti hundaa'uun ijaaraman.",
+    "items": [
+      {
+        "title": "Galmeessa hanga sukkaaraa",
+        "description": "Guyyaatti hanga yeroo 6tti osoo nyaata hin nyaatin (soomaan), nyaata boodaa fi hirriba dura galmeessaa. Buddeenii fi shiroon sukkaara dhiigaa keessan irratti jijjiirama akkamii akka fidan lakkoofsaan sirriitti beekaa."
+      },
+      {
+        "title": "Gorsa guyyaa guyyaa AI",
+        "description": "Gorsa fayyaa waliigalaa fi barame miti. Dubbisa sukkaaraa keessan dhugaa, fudhatama qorichaa fi amala keessan irratti hundaa'uun gorsa seenaa irratti xiyyeeffate kan AI tiin guyyaa hundaa barreeffamu. Afaan Oromoo, Amaariffaa ykn Ingiliffaan."
+      },
+      {
+        "title": "Yaadachiisaa qorichaa",
+        "description": "Jireenyi yoo baay'ate illee qoricha Metformin keessan lammata hin irraanfatinaa. Sa'aatii mataa keessanii guuttadhaa, galgala galgala immoo qoricha fudhachuu keessan kan mirkaneessu yaadachiisa laafaa argadhaa."
+      },
+      {
+        "title": "Hordoffii beellamaa",
+        "description": "Guyyoota hordoffii fi qorannoo fayyaa keessanii galchaa. Qorannoon kamuu akka isin jala hin darbine beellama keessan torban 1 duraa fi guyyaa 1 dura yaadachiisa argadhaa."
+      },
+      {
+        "title": "Hordoffii mallattoolee dhukkubaa",
+        "description": "Dheebuu bishaanii, dadhabbii, mataa dhukkubbii, jijjiirama ijaa fi kkf galmeessaa. Appichi haalawwan ni hordofa, yeroo mallattooleen keessan hanga sukkaaraa keessan waliin wal-qabatan akeekkachiisa isiniif kenna."
+      },
+      {
+        "title": "Gabaasa hakiimaa",
+        "description": "Tuqaatii tokkoon gabaasa PDF qulqulluu odeeffannoo guyyoota 90 kan jijjiirama sukkaaraa, fudhatama qorichaa fi mallattoolee qabate qopheessa. Hakiima keessaniif kennuun tilmaama yeroo daawwannaa hundaa hambisaa."
+      }
+    ]
+  },
+  "howItWorks": {
+    "eyebrow": "Jalqabuuf salphaa",
+    "title": "Fayyaa keessan to'achuuf<br />tarkaanfiiwwan sadii.",
+    "steps": [
+      {
+        "title": "Eenyummeessa (Profile) keessan uumaa",
+        "description": "Waa'ee haala dhukkuba keessanii, qorichoota amma fudhattanii fi haala jireenya keessanii gaaffiiwwan muraasa deebisaa. Afaan Oromoo, Amaariffaa ykn Ingiliffaan ni argama. Daqiiqaa 4 qofa fudhata. Waan nu barbaachisu qofa gaafanna.",
+        "tag": "Afaan Oromoo & Amaariffaa"
+      },
+      {
+        "title": "Dubbisa guyyaa guyyaa keessan galmeessaa",
+        "description": "Hanga sukkaara keessanii safaraa, qoricha keessan fudhadhaa, mallattoo dhukkubaa kamiyyuu galmeessaa. Appichi interneetii malee ni hojjeta. Yeroo interneetii argattan odeeffannoon keessan seenaa keessanitti ni makama. Odeeffannoon gonkumaa hin badu.",
+        "tag": "Interneetii malee ni hojjeta"
+      },
+      {
+        "title": "Gorsa argadhaa. Hakiima keessaniif qoodaa.",
+        "description": "Ganama hundaa gorsa AI dhuunfaa argadhaa. Yeroo beellamni keessan ga'u seenaa keessan guutuu akka gabaasa PDF tti baafadhaa. Barreessuun, cuunfuun ykn hakiimaaf maal akka himan tilmaamuun hin jiru.",
+        "tag": "AI tiin kan deeggarame"
+      }
+    ]
+  },
+  "screenshots": {
+    "eyebrow": "Hojii irra oolee ilaalaa",
+    "title": "Fuulli hundi akkaataa<br />jireenya keessan dhugaatiif qophaa'e.",
+    "subtitle": "Ciree dura galmeessaa jirtanis ta'e hakiima keessaniif qoodaa jirtan; itti fayyadama guyyaa guyyaaf qulqulluu, saffisaa fi mijataadha.",
+    "labels": [
+      "Gorsa Guyyaa Guyyaa AI",
+      "Fuula To'annoo Ijoo",
+      "Seenaa fi PDF",
+      "Galmeessa Sukkaaraa"
+    ],
+    "altTexts": [
+      "Fuula Gorsa Guyyaa Guyyaa AI",
+      "Fuula To'annoo Ijoo",
+      "Fuula Seenaa",
+      "Fuula Galmeessa Sukkaaraa"
+    ]
+  },
+  "whoItsFor": {
+    "eyebrow": "Isiniif kan qophaa'e",
+    "title": "Itoophiyaaf kan ijaarame malee<br />alaa hiikamee kan dhufe miti.",
+    "patients": {
+      "tag": "Dhukkubsattootaaf",
+      "title": "Dhukkuba sukkaaraa gosa 2ffaa guyyaa hundaa to'achaa jirtu.",
+      "amharic": "ለኢትዮጵያ ታካሚዎች",
+      "items": [
+        "Metformin ni fudhattu garuu yeroo tokko tokko isa kam akka fudhattan ni irraanfattu",
+        "Hakiimni keessan akkam akka turtan yeroo isin gaafatu sirriitti yaadachuun isin rakkisa",
+        "Guyyaa hundaa buddeena ni nyaattu, dubbisa sukkaaraa keessan irratti maal akka fidu beekuu barbaaddu",
+        "Gorsa Ingiliffaa irraa hiikame osoo hin taane, qajeelfama kallattiin Afaan Oromootiin qophaa'e barbaaddu"
+      ]
+    },
+    "providers": {
+      "tag": "Ogeessota fayyaatiif",
+      "title": "Dhukkubsattoonni keessan seenaa fayyaa ji'a sadii qindaa'aa ta'e qabatanii dhufu.",
+      "items": [
+        "Gabaasa PDF qulqulluu jijjiirama sukkaaraa, fudhatama qorichaa fi mallattoolee qabate",
+        "Appii banuun hin barbaachisu. Dhukkubsattoonni gabaasicha qabatanii gara beellamaa dhufu",
+        "Appichi dhukkuba hin qoratu ykn qoricha hin ajaju. Murtee yaalaa keessan ni deeggara",
+        "Dhukkubsattoota beellama gidduutti odeeffannoo yaadachuuf rakkatan gorsaa"
+      ]
+    }
+  },
+  "aiExplained": {
+    "eyebrow": "AI Amanamaa",
+    "title": "Gorsa qaama keessan<br />sirriitti beeku.",
+    "subtitle": "Tenachin AI gorsa waliigalaa hin kennu. Odeeffannoo keessan dhugaa dubbisee guyyaa hundaa waan isiniif qofa ta'u barreessa.",
+    "dataLabels": {
+      "fasting": "Kan har'aa osoo hin nyaatin (Sooma)",
+      "postBreakfast": "Ciree booda",
+      "metforminStreak": "Walitti fufiinsa Metformin",
+      "awareness": "Sadarkaa hubannoo"
+    },
+    "dataValues": {
+      "fasting": "113 mg/dL",
+      "postBreakfast": "178 mg/dL",
+      "metforminStreak": "Guyyoota 12 ✓",
+      "awareness": "Giddu-galeessa"
+    },
+    "aiNote": "AI odeeffannoo keessanii fi qajeelfama WHO fayyadamuun gorsa qopheessa",
+    "tip": {
+      "label": "Qoricha · Jabina walitti fufiinsaa",
+      "text": "Walitti fufiinsi keessan kan guyyoota 12 waan isinitti dhaga'amu caalaa hojii guddaa hojjechaa jira. Kiniiniin Metformin walitti fufiinsaan fudhattan hundi tiruun keessan halkan halkan sukkaara baay'ee gara dhiiga keessaniitti akka hin gadhiisne callisee hir'isa. Namoonni baay'een qabsoo ijaan hin mul'anne kan isaanii jedhamee qaama isaanii keessatti gaggeeffamu kana hin hubatan.",
+      "fact": "Dhugaa: Metformin torban 2+ walitti fufiinsaan yoo fudhatame oomisha gilukoosii tiruu keessaa hanga 30%tti hir'isa."
+    },
+    "features": [
+      {
+        "title": "Seenaawwan guddina keessan hubatan",
+        "description": "Qoricha irra darbitanii? Waa'ee qaama keessan keessatti maal akka uumame seenaa ibsu argadhaa. Walitti fufiinsaan fudhachaa jirtuu? Maal akka fooyya'aa jiru seenaa ibsu argadhaa. Gorsichi gocha keessan dhugaa irratti hundaa'uun ni jijjiirama."
+      },
+      {
+        "title": "Qajeelfama yaalaa dhugaa irratti kan hundaa'e",
+        "description": "Gorsi hundi qajeelfamoota Dhaabbata Fayyaa Addunyaa (WHO), Federeeshinii Sukkaaraa Addunyaa (IDF) fi Ministeera Fayyaa Itoophiyaa hammachuun qophaa'a. AI seenicha kan barreessu dhugaawwan sirrii ta'uun isaanii mirkanaa'an naannawaatti."
+      },
+      {
+        "title": "Gonkumaa qoricha hin ajaju",
+        "description": "Tenachin AI odeeffannoo kenna. Hanga qorichaa keessan hin jijjiiru, dhukkuba hin qoratu, ykn hakiima keessan bakka hin bu'u. Daangaan kun hojii appichaa keessatti cimee kan taa'e malee akeekkachiisa qofa miti."
+      }
+    ]
+  },
+  "privacy": {
+    "eyebrow": "Odeeffannoo keessan",
+    "title": "Iccitiin isaa kan eegame.",
+    "cards": [
+      {
+        "title": "Kuusaa iccitiin cufame (Encrypted)",
+        "description": "Dubbisa sukkaaraa keessan, qorichoonnii fi odeeffannoon fayyaa keessanii hundi yeroo kuufamanis ta'e yeroo darban koodii iccitiitiin eegamoodha. Isin malee namni biraa odeeffannoo keessan dubbisuu hin danda'u."
+      },
+      {
+        "title": "Gonkumaa hin gurguramu",
+        "description": "Odeeffannoon fayyaa keessanii meeshaa daldalaa miti. Tenachin AI odeeffannoo keessan qaama sadaffaatti hin gurguru, hin qoodu, ykn maallaqa ittiin hin argatu. Gonkumaa."
+      },
+      {
+        "title": "Qoricha hin ajaju",
+        "description": "Tenachin AI odeeffannoo fi yaadachiisa kenna. Qoricha hin ajaju, hanga qorichaa keessan hin jijjiiru, akkasumas akka ogeessa yaalaatti hin tajaajilu."
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Gaaffiiwwan",
+    "title": "Gaaffiiwwan irra deddeebiin gaafataman.",
+    "subtitle": "Appicha buufachuu keessan dura waan beekuu qabdan hunda.",
+    "contactTitle": "Ammallee gaaffii qabduu?",
+    "contactText": "Gareen keenya sa'aatii 24 keessatti deebii kenna.",
+    "contactButton": "Imeelii nuuf ergaa →",
+    "items": [
+      {
+        "question": "Tenachin AI itti fayyadamuuf bilisaa?",
+        "answer": "Eeyyee, guutummaatti bilisa. Sadarkaan kaffaltii qabu, kaffaltiin ji'aa ykn baasiin dhokataan hin jiru. Tenachin AI dhukkubsattoota Itoophiyaa hundaaf buufachuufis ta'e itti fayyadamuuf bilisa."
+      },
+      {
+        "question": "Interneetii malee ni hojjetaa?",
+        "answer": "Eeyyee. Appichi jalqaba dubbisa keessan hunda bilbila keessan irratti kuusa. Yeroo interneetiin deebi'u waan hundi ofumaan wal-simsiisa (Sync godha). Sababa interneetiin addaan citeef dubbisa tokkollee hin dhabdan."
+      },
+      {
+        "question": "Afaan Oromootiin ni argamaa?",
+        "answer": "Eeyyee. Afaan Oromoo fi Amaariffi Tenachin AI keessatti afaanota ijoodha malee hiikaa qofa miti. Qindaa'ina (Settings) keessatti yeroo barbaaddanitti Afaan Oromoo, Amaariffaa fi Ingiliffa gidduutti jijjiiruu dandeessu. Gorsi AI kallattiin afaan filattan sanatti qophaa'a."
+      },
+      {
+        "question": "Hakiima koo bakka bu'aa?",
+        "answer": "Lakki, bakka akka hin buunes ta'ee hojjetame. Tenachin AI akka hordoftan, barattanii fi yaadattan isin gargaara. Murtee yaalaa kan murteessu hakiima keessani. Gabaasni PDF isin baafattan yeroo hakiima keessanii caalaatti bu'a qabeessa taasisuuf malee hakiima bakka bu'uuf miti."
+      },
+      {
+        "question": "Bilbiloota akkamii irratti hojjeta?",
+        "answer": "Tenachin AI bilbiloota Android (5.0 fi isaa ol) fi iPhone (iOS 13 fi isaa ol) irratti ni hojjeta. Fayyadamtoota Android Google Play hin qabneef fuula kana irraa kallattiin APK buufachuu ni dandeessu."
+      },
+      {
+        "question": "Appii kana eenyutu hojjete?",
+        "answer": "Tenachin AI nyaatawwan naannoo fi qorichoota Itoophiyaa keessatti argaman dabalatee haala qabatamaa fayyaa Itoophiyaatiif addatti kan hojjetame ogeessa (developer) Itoophiyaatiin."
+      }
+    ]
+  },
+  "cta": {
+    "title": "Har'uma hordofuu jalqabaa.<br />Bilisadha.",
+    "subtitle": "Dhukkubsattoota Itoophiyaa dhukkuba sukkaaraa gosa 2ffaa isaanii dubbisa tokkoon tokkoon to'achuu jalqabanitti makamaa.",
+    "appStore": "App Store irraa buufadhaa",
+    "googlePlay": "Google Play irraa argadhaa",
+    "androidApk": "Buufannaa kallattii",
+    "androidApkSmall": "Android APK",
+    "amharic": "ይህ ጤናዎ ነው። ዛሬ ይጀምሩ።"
+  },
+  "footer": {
+    "tagline": "Hiriyyaa dhukkuba sukkaaraa humna AI tiin hojjetu dhukkubsattoota Itoophiyaaf. Bilisa. Iccitiin isaa kan eegame. Finfinneetti kan ijaarame.",
+    "amharic": "ጤናችን AI, ጤናዎን ይቆጣጠሩ",
+    "columns": {
+      "app": "Appii",
+      "about": "Waa'ee Keenya",
+      "legal": "Seeraa"
+    },
+    "links": {
+      "features": "Amaloota",
+      "howItWorks": "Akkamitti hojjeta",
+      "screenshots": "Suuraawwan",
+      "download": "Buufadhaa",
+      "whoItsFor": "Eenyuuf qophaa'e",
+      "theAI": "Waa'ee AI",
+      "privacy": "Mateenya",
+      "faq": "Gaaffiiwwan",
+      "privacyPolicy": "Imaammata Mateenyaa",
+      "termsOfService": "Haalawwan Tajaajilaa",
+      "cookiePolicy": "Imaammata Kuukii",
+      "contact": "Nu Quunnamaa"
+    },
+    "copyright": "© 2026 Tenachin AI. Mirgi hundi seeraan kan eegamedha."
+  },
+  "contact": {
+    "eyebrow": "Nu Quunnamaa",
+    "title": "Nu dubbisaa.",
+    "subtitle": "Nuti garee xiqqaa Finfinneetti hundeeffamnedha. Gaaffii, yaada ykn appicha irratti gargaarsa barbaadduu? Ergaa hundumaa ni dubbisna.",
+    "cards": {
+      "support": {
+        "tag": "Waliigalaa fi deeggarsa",
+        "title": "Imeelii nuuf ergaa",
+        "description": "Gaaffiiwwan, gabaasa rakkoo teeknikaa fi yaada waa'ee Tenachin AI tiif. Yeroo baay'ee sa'aatii 24 keessatti deebii kennina.",
+        "email": "hello@tenachinai.site"
+      },
+      "privacy": {
+        "tag": "Mateenya fi odeeffannoo",
+        "title": "Gaaffiiwwan odeeffannoo",
+        "description": "Odeeffannoo keessan argachuuf, baafachuuf, haaromsuuf ykn haquuf, akkasumas gaaffii mateenyaa kamiifuu teessoo armaan gadii fayyadamaa.",
+        "email": "hello@tenachinai.site"
+      },
+      "goodToKnow": {
+        "tag": "Beekuun gaariidha",
+        "title": "Osoo nuuf hin barreessin dura",
+        "items": [
+          "Dafnee akka isin argannuuf teessoo imeelii herrega (Account) keessan waliin wal-qabate dabalaa.",
+          "Sa'aatii 24 keessatti deebii kennina, yeroo baay'ee immoo sana caalaa saffisaan.",
+          "Jecha iccitii (Passwords) ykn odeeffannoo fayyaa iccitii ta'e imeeliin gonkumaa hin erginaa."
+        ]
+      }
+    },
+    "note": {
+      "title": "Haala yaalaa hatattamaa?",
+      "text": "Kun tajaajila yaalaa miti, gaaffiiwwan yaalaas deebisuu hin dandeenyu. Hatattamaan dhaabbata fayyaa keessan ykn lakkoofsa bilbilaa hatattamaa naannoo keessanii quunnamaa."
+    }
+  },
+  "privacyPolicy": {
+    "eyebrow": "Mateenya",
+    "title": "Imaammata Mateenyaa",
+    "meta": "Kan haaromfame: Fulbaana 19, 2019 (September 29, 2026)",
+    "sections": [
+      {
+        "title": "1. Nuti eenyu",
+        "paragraphs": [
+          "Tenachin AI (\"nuti\", \"keenya\") appii dhukkubsattoota Itoophiyaa dhukkuba sukkaaraa gosa 2ffaa waliin jiraataniif ijaaramedha. Imaammanni kun appichi odeeffannoo akkamii akka funaanu, maaliif akka funaanu, akkamitti akka kuufamuu fi qoodamu, akkasumas mirgoota isin odeeffannoo keessan irratti qabdan ibsa.",
+          "Gaaffii mateenyaa kamiifuu hello@tenachinai.site irratti imeelii nuuf ergaa."
+        ]
+      },
+      {
+        "title": "2. Odeeffannoo nuti funaannu",
+        "subsections": [
+          {
+            "title": "Odeeffannoo isin nuuf kennitan",
+            "items": [
+              "Maqaa keessanii fi odeeffannoo bu'uuraa yeroo jalqabaa galmeessitan kennitan.",
+              "Odeeffannoo dhukkuba sukkaaraa keessanii, kan akka bal'ina haala dhukkubaa fi tarree qorichoota amma fudhattanii.",
+              "Dubbisa sukkaaraa, mallattoolee dhukkubaa, galmee qorichaa fi guyyoota beellamaa appicha keessatti galmeessitan."
+            ]
+          },
+          {
+            "title": "Odeeffannoo nuti hin funaanne",
+            "items": [
+              "Isin ofii keessanii dabaluuf yoo filattan malee lakkoofsa bilbilaa keessanii (Contacts), bakka jirtan (Location) ykn faayiloota keessan hin funaannu.",
+              "Odeeffannoo keessan eenyuttis hin gurgurru, hin kireessinu, ykn hin jijjiirru. Odeeffannoon fayyaa keessanii meeshaa daldalaa miti."
+            ]
+          }
+        ]
+      },
+      {
+        "title": "3. Odeeffannoo keessan akkamitti fayyadamna",
+        "items": [
+          "Seenaa sukkaara keessanii, jijjiiramootaa fi istaatistiksii fudhatama qorichaa deebisnee isiniif agarsiisuuf.",
+          "Dubbisa keessanii fi amala keessan irratti hundaa'uun gorsa guyyaa guyyaa AI dhuunfaa qopheessuuf.",
+          "Yaadachiisaawwan (qorichaa fi beellamaa) fi koodii nageenyaa yeroo tokkoo imeeliin isiniif erguuf.",
+          "Gabaasa PDF daawwannaa hakiima keessaniif baafattan qopheessuuf."
+        ]
+      },
+      {
+        "title": "4. Gorsawwan AI (Artificial intelligence)",
+        "paragraphs": [
+          "Gorsi guyyaa guyyaa keessanii moodeelii AI tiin qophaa'a. Gorsa sirrii ta'e barreessuuf odeeffannoo barbaachisu qofa (fakkeenyaaf, dubbisa sukkaaraa dhihoo fi fudhatama qorichaa) gara dhiyeessaa AI keenyaatti ergama. Odeeffannoon kun gorsa keessan qopheessuuf yeroo gabaabaaf qofa hojjetama malee moodeelota isaanii leenjisuuf hin oolu, hin gurguramus.",
+          "Tenachin AI odeeffannoo fi jajjabina qofa kenna. Dhukkuba hin qoratu, qoricha hin ajaju, ykn hanga qorichaa keessan hin jijjiiru. Yeroo hundaa gorsa ogeessa yaalaa keessanii hordofaa."
+        ]
+      },
+      {
+        "title": "5. Odeeffannoon keessan eessa kuufama",
+        "paragraphs": [
+          "Odeeffannoon keessan bu'uuraalee misoomaa nageenyi isaanii eegame kan dhiyeessaa keessummeessaa (hosting provider) keenyaan bulfamu irratti kuufama; tarkaanfiiwwan teeknikaa sadarkaa indaastirii kan akka yeroo darbuu (TLS) fi yeroo kuufamuu iccitiin cufuu (encryption) dabalatee eegama. Dubbisni keessan jalqaba meeshaa keessan irratti kuufamee yeroo interneetii argattan wal-simsiisa.",
+          "Tajaajilicha hojjechiisuuf odeeffannoon murtaa'e qaamolee sadaffaa kana keessa darba:"
+        ],
+        "providers": [
+          "Resend — mirkaneessa imeelii keessanii fi koodii yeroo tokkoo erga.",
+          "Groq — gorsa guyyaa guyyaa AI keessanii qopheessa.",
+          "Cloudflare R2 — kuusaa faayiloota eeggannoo (backups) fi faayiloota qophaa'aniif."
+        ],
+        "note": "Hojjettoonni kun hundi odeeffannicha tajaajila nuti irratti hirkatnu kennuuf qofa akka fayyadaman dirqama qabu."
+      },
+      {
+        "title": "6. Turmaata odeeffannoo",
+        "paragraphs": [
+          "Hanga herregni (account) keessan banamaa ta'etti herregaa fi odeeffannoo fayyaa keessan ni tursiisna. Herrega keessan akka haqnu yoo nu gaafattan odeeffannoo dhuunfaa keessan ni balleessina. Koppiin eeggannoo (backup copies) ofumaan haqamuu isaanii dura yeroo murtaa'eef turuu danda'u."
+        ]
+      },
+      {
+        "title": "7. Mirgoota keessan",
+        "items": [
+          "Argachuu: koppii odeeffannoo waa'ee keessanii qabnu gaafachuu.",
+          "Baafachuu (Export): gabaasa PDF appichi qopheessu dabalatee odeeffannoo keessan fudhattanii bahuu.",
+          "Sirreessuu: odeeffannoo sirrii hin taane haaromsuu ykn sirreessuu.",
+          "Haquu: herregaa fi odeeffannoon keessan akka haqamu gaafachuu."
+        ],
+        "note": "Mirgoota kana keessaa kamiyyuu fayyadamuuf hello@tenachinai.site irratti imeelii ergaa. Guyyaa 30 keessatti deebii kennina."
+      },
+      {
+        "title": "8. Daa'imman",
+        "paragraphs": [
+          "Tenachin AI ga'eessota umriin isaanii 18 fi isaa ol ta'aniif kan yaadamedha. Daa'imman umriin isaanii 13 gadi ta'aniif kan qophaa'e miti, akkasumas beeknee daa'imman irraa odeeffannoo hin funaannu."
+        ]
+      },
+      {
+        "title": "9. Jijjiirama imaammata kanaa",
+        "paragraphs": [
+          "Imaammata kana irratti jijjiirama bu'uuraa yoo goone guyyaa \"Kan haaromfame\" jedhu armaan olii ni haaromsina, bakka mijatuttis appicha keessatti isin beeksisna. Jijjiirama booda appicha fayyadamuu itti fufuun keessan imaammata haaromfame fudhachuu keessan agarsiisa."
+        ]
+      },
+      {
+        "title": "10. Nu Quunnamaa",
+        "paragraphs": [
+          "Waa'ee imaammata kanaa ykn odeeffannoo keessanii gaaffii qabduu? hello@tenachinai.site irratti imeelii ergaa."
+        ]
+      }
+    ],
+    "amharicNote": "ጥያቄ ካለዎት፣ በ hello@tenachinai.site ያግኙን።"
+  },
+  "termsOfService": {
+    "eyebrow": "Seeraa",
+    "title": "Haalawwan Tajaajilaa",
+    "meta": "Kan haaromfame: Fulbaana 19, 2019 (September 29, 2026)",
+    "sections": [
+      {
+        "title": "1. Haalawwan fudhachuu",
+        "paragraphs": [
+          "Tenachin AI (\"appicha\") buufachuun, fe'uun ykn fayyadamuun Haalawwan Tajaajilaa kana irratti walii galtaniittu. Yoo walii hin galle ta'e maaloo appicha hin fayyadaminaa."
+        ]
+      },
+      {
+        "title": "2. Ulaagaa umrii",
+        "paragraphs": [
+          "Appichi ga'eessota umriin isaanii 18 fi isaa ol ta'aniif kan yaadamedha. Itti fayyadamuun keessan umriin keessan yoo xiqqaate waggaa 18 ta'uu mirkaneessitu."
+        ]
+      },
+      {
+        "title": "3. Appichi maal hojjeta",
+        "paragraphs": [
+          "Tenachin AI dubbisa sukkaaraa galmeessuuf, qorichoota hordofuuf, yaadachiisaa beellamaa qopheessuuf, mallattoolee dhukkubaa hordofuu fi hakiima keessaniif gabaasa PDF qopheessuuf isin gargaara. Odeeffannoo galchitan irratti hundaa'uun gorsa guyyaa guyyaa AI tiin qophaa'e kenna."
+        ]
+      },
+      {
+        "title": "4. Meeshaa yaalaa miti",
+        "paragraphs": [
+          "Tenachin AI meeshaa hordoffii fi barnootaati. Haala yaalaa kamiyyuu hin qoratu, qoricha hin ajaju ykn hanga qorichaa hin jijjiiru, akkasumas ogeessa yaalaa gahumsa qabu bakka hin bu'u.",
+          "Yeroo hundaa karoora yaalaa hakiima keessaniin kenname hordofaa. Yoo isin dhukkube ykn haalli yaalaa hatattamaa isin mudate hatattamaan dhaabbata fayyaa keessan ykn tajaajila hatattamaa quunnamaa. Waan appicha keessatti dubbistaniif jettanii yaala barbaaduu gonkumaa hin tursiinaa."
+        ]
+      },
+      {
+        "title": "5. Itti gaafatamummaa keessan",
+        "items": [
+          "Dubbisa keessanii fi odeeffannoo fayyaa keessan hanga danda'ametti sirriitti galchaa.",
+          "Odeeffannoo seensaa (login details) keessan nageenyaan qabadhaa, herrega keessanis namoota biroof hin qoodinaa.",
+          "Appicha seeraan fayyadamaa; tajaajilicha addaan kutuuf, koodii isaa qorachuuf (reverse-engineer) ykn seeraan ala fayyadamuuf hin yaalinaa."
+        ]
+      },
+      {
+        "title": "6. Odeeffannoon keessan kan keessani",
+        "paragraphs": [
+          "Abbaan odeeffannoo fayyaa isin galchitanii isinuma. Akka Imaammata Mateenyaa keenya keessatti ibsametti tajaajilicha kennuu fi fooyyessuuf qofa itti fayyadamna malee gonkumaa hin gurgurru."
+        ]
+      },
+      {
+        "title": "7. Mirga qabeenya sammuu",
+        "paragraphs": [
+          "Appichi, dizaayiniin isaa fi sooftiweeriin isaa kan Tenachin AI ti. Haalawwan kana keessatti wanti abbummaa appichaa gara keessaniitti dabarsu hin jiru. Odeeffannoon keessan kan keessan ta'ee itti fufa."
+        ]
+      },
+      {
+        "title": "8. Argamuu fi jijjiiramoota",
+        "paragraphs": [
+          "Appichi bilisa yoo ta'u \"akkuma jirutti\" (as is) dhiyaateera. Yeroo gara yerootti amaloota haaromsuu, dogoggora sirreessuu ykn tajaajilicha jijjiiruu dandeenya. Tajaajilichi osoo addaan hin citin ykn dogoggora malee akka hojjetu wabii hin kenninu. Herregoota haalawwan kana cabsan ugguruu ykn cufuu dandeenya."
+        ]
+      },
+      {
+        "title": "9. Wabii dhabuu (Disclaimer of warranties)",
+        "paragraphs": [
+          "Hanga seerri hayyamutti, Tenachin AI wabii kamiyyuu malee (ifaas ta'e al-kallattiin) dhiyaateera. Murteewwan fayyaa kan murteeffaman isinii fi ogeessa yaalaa keessaniin malee nuun miti."
+        ]
+      },
+      {
+        "title": "10. Daangaa itti gaafatamummaa",
+        "paragraphs": [
+          "Hanga seerri hayyamutti, Tenachin AI miidhaa al-kallattii, tasaa ykn hordofee dhufu kamiyyuu kan itti fayyadama appichaa irraa madduuf, murteewwan odeeffannoo inni kennu irratti hundaa'uun murteeffaman dabalatee, itti gaafatamummaa hin fudhatu."
+        ]
+      },
+      {
+        "title": "11. Seera bulchu",
+        "paragraphs": [
+          "Haalawwan kun seerota Federaalaa Dimookiraatawaa Rippaabilikii Itoophiyaatiin bulu. Wal-dhabdeen kamiyyuu aangoo abbaa seerummaa manneen murtii Finfinnee jalatti ilaalamuu qaba."
+        ]
+      },
+      {
+        "title": "12. Jijjiirama haalawwan kanaa",
+        "paragraphs": [
+          "Haalawwan kana yeroo gara yerootti haaromsuu dandeenya. Gosti haaraan yeroo hundaa fuula kana irratti guyyaa \"Kan haaromfame\" jedhu gubbaa jiru waliin ni argama."
+        ]
+      },
+      {
+        "title": "13. Nu Quunnamaa",
+        "paragraphs": [
+          "Waa'ee haalawwan kanaa gaaffii qabduu? hello@tenachinai.site irratti imeelii ergaa."
+        ]
+      }
+    ],
+    "amharicNote": "ጥያቄ ካለዎት፣ በ hello@tenachinai.site ያግኙን።"
+  },
+  "cookiePolicy": {
+    "eyebrow": "Seeraa",
+    "title": "Imaammata Kuukii (Cookies)",
+    "meta": "Kan haaromfame: Fulbaana 19, 2019 (September 29, 2026)",
+    "shortVersion": "Gabaabumatti: weebsaayitiin kun hordoffiif, beeksisaaf ykn xiinxalaaf kuukii hin fayyadamu. Wantoota salphaa goonee eegna.",
+    "sections": [
+      {
+        "title": "1. Kuukiiwwan maali",
+        "paragraphs": [
+          "Kuukiiwwan (Cookies) faayiloota barreeffamaa xixiqqoo filannoowwan yaadachuuf ykn sochii hordofuuf weebsaayitii tokkoon meeshaa keessan irratti kuufamanidha."
+        ]
+      },
+      {
+        "title": "2. Kuukiiwwan weebsaayitii kana irra jiran",
+        "paragraphs": [
+          "Weebsaayitiin kun (fuulli jalqabaa fi fuulonni kun) kuukii <strong>hin</strong> kaa'u. Beeksisa, hordoftoota xiinxala daawwattootaa fi iskiriipitii gabaa qaama sadaffaa hin qabnu."
+        ]
+      },
+      {
+        "title": "3. Kuusaa keessoo appichaa (Local storage)",
+        "paragraphs": [
+          "Yeroo appii moobaayilaa Tenachin AI fayyadamtan dubbisni keessan jalqaba meeshaa keessan irratti kuufamee booda gara herrega keessaniitti wal-simsiisa. Kun kuusaa odeeffannoo keessoo (local data storage) malee kuukii miti, bilbila keessan irras tura."
+        ]
+      },
+      {
+        "title": "4. Maddawwan alaa",
+        "paragraphs": [
+          "Weebsaayitiin kun qubeewwan (fonts) Google Fonts irraa fe'a. Qubeewwan kana dhiyeessuun gaaffii neetworkii gara sarvaroota Google erguu dabalachuu danda'a. Kun hordoffiif hin oolu, Googles faayidaa keenyaaf jedhee gaaffii sana irraa kuukii hin kaa'u."
+        ]
+      },
+      {
+        "title": "5. Jijjiirama imaammata kanaa",
+        "paragraphs": [
+          "Yoo gara fuulduraatti kuukii jalqabne (fakkeenyaaf, seensa weebsaayitiif), fuula kana ni haaromsina, bakka barbaachisuttis osoo hin kaa'in dura beeksisa hayyamaa isinitti agarsiisna."
+        ]
+      },
+      {
+        "title": "6. Nu Quunnamaa",
+        "paragraphs": [
+          "Gaaffii qabduu? hello@tenachinai.site irratti imeelii ergaa."
+        ]
+      }
+    ]
+  },
+  "common": {
+    "emailUs": "Imeelii nuuf ergaa",
+    "downloadComingSoon": "Dhihootti ni dhufa",
+    "navLangComingSoon": "Dhihootti ni dhufa"
+  }
+}
