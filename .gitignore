@@ -53,6 +53,9 @@ Desktop.ini
 *.apk
 *.aab
 
+# Secrets
+frontend/google-services.json
+
 # Test / seed scripts
 backend/check_aps.py
 backend/cleanup_ayele.py
