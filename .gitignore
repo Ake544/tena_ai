@@ -49,6 +49,10 @@ backfill_hba1c.py
 Thumbs.db
 Desktop.ini
 
+# Build artifacts
+*.apk
+*.aab
+
 # Test / seed scripts
 backend/check_aps.py
 backend/cleanup_ayele.py

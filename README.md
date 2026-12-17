@@ -14,7 +14,7 @@ Tenachin AI is not a medical device. It does not diagnose, prescribe, or replace
 - **Alerts** — Alert engine surfaces out-of-range glucose readings and other clinically significant patterns
 - **Health dashboard** — Profile, BMI, HbA1c, history, and trend summaries
 - **PDF report export** — Generate a formatted, clinician-ready PDF report stored in Cloudflare R2
-- **Bilingual UI** — Full English and Amharic translations
+- **Multingual UI** — Full English, Amharic and Afaan Oromoo translations
 - **Offline-first sync** — Glucose logs can be recorded and synced, resilient to poor connectivity
 - **Push notifications** — Medication reminders, glucose nudges, appointment reminders, and evening check-ins
 
@@ -28,7 +28,7 @@ Tenachin AI is not a medical device. It does not diagnose, prescribe, or replace
 | Routing | expo-router 58 |
 | Language | TypeScript 5.9 |
 | State / data | TanStack Query, axios (JWT auth with refresh) |
-| i18n | i18next + react-i18next (`en`, `am`) |
+| i18n | i18next + react-i18next (`en`, `am`, `af`) |
 | Storage | expo-secure-store (tokens), expo-sqlite (offline/sync) |
 | Notifications | expo-notifications (Firebase FCM for Android) |
 | UI | expo-linear-gradient, expo-font, SVG icons; custom theme in `constants/theme.ts` |
