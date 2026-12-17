@@ -49,9 +49,6 @@ backfill_hba1c.py
 Thumbs.db
 Desktop.ini
 
-# Secrets / Firebase config
-frontend/google-services.json
-
 # Test / seed scripts
 backend/check_aps.py
 backend/cleanup_ayele.py
@@ -64,3 +61,5 @@ frontend/new.md
 certbot/
 .vercel/
 frontend/.npmrc
+
+.vercel
