@@ -1,6 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import type { ComponentRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, Alert, KeyboardAvoidingView, Platform, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, Alert, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Pressable } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -31,6 +32,19 @@ function IconRender({ item, size, color }: { item: typeof symptomIcons[0]; size:
 
 type SymptomEntry = { name: string; severity: number };
 
+const SHORT_SLOT_LABELS: Record<string, string> = {
+  Fasting: 'Fasting',
+  'Post-Breakfast': 'Post-B',
+  'Pre-Lunch': 'Pre-L',
+  'Post-Lunch': 'Post-L',
+  'Pre-Dinner': 'Pre-D',
+  Bedtime: 'Bedtime',
+};
+
+const VALUE_OPTIONS = Array.from({ length: 581 }, (_, i) => i + 20);
+const VALUE_ITEM_HEIGHT = 44;
+const VALUE_PICKER_HEIGHT = VALUE_ITEM_HEIGHT * 5;
+
 export default function LogScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -48,6 +62,9 @@ export default function LogScreen() {
   const [selectedMed, setSelectedMed] = useState<Medication | null>(null);
   const [showMedModal, setShowMedModal] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [showValuePicker, setShowValuePicker] = useState(false);
+  const [pickerValue, setPickerValue] = useState(118);
+  const valueScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const todayQ = useQuery({ queryKey: ['glucose', 'today'], queryFn: patientService.getTodayReadings, retry: false });
   const medsQ = useQuery({ queryKey: ['medications'], queryFn: medicationService.list, retry: false });
@@ -56,7 +73,7 @@ export default function LogScreen() {
   const loading = todayQ.isPending || medsQ.isPending;
 
   useEffect(() => {
-    syncService.syncPending().catch(() => {});
+    syncService.syncPending().catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -204,6 +221,10 @@ export default function LogScreen() {
   };
 
   const allReadingTypes = ['Fasting', 'Post-Breakfast', 'Pre-Lunch', 'Post-Lunch', 'Pre-Dinner', 'Bedtime'];
+  const { status: valueStatus, target: valueTarget } = classifyGlucose(value, selectedType);
+  const dangerColor = valueStatus === 'low' ? colors.red : valueStatus === 'high' ? '#D97706' : colors.green;
+  const dangerBg = valueStatus === 'low' ? colors.redLight : valueStatus === 'high' ? colors.goldLight : colors.greenXlight;
+  const dangerBorder = valueStatus === 'low' ? 'rgba(217,79,61,0.25)' : valueStatus === 'high' ? 'rgba(217,119,6,0.25)' : colors.greenLight;
 
   if (loading) return <LogSkeleton />;
 
@@ -214,21 +235,29 @@ export default function LogScreen() {
           <Text style={{ fontSize: 20, fontWeight: '800', color: colors.white }}>{t('log.title')}</Text>
           <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · {t('log.allMgdl')}</Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', gap: 5 }}>
           {allReadingTypes.map((type, i) => {
             const slot = todaySlots.find(s => s.reading_type === type);
             const val = slot?.value;
             const status = val != null ? classifyGlucose(val, type).status : null;
             const color = status === 'high' ? '#f87171' : status === 'low' ? '#fca5a5' : status === 'normal' ? '#6ee7b7' : 'rgba(255,255,255,0.25)';
             return (
-              <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' }}>
+              <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' }}>
                 <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val ?? '—'}</Text>
-                <Text style={{ fontSize: 9, color: val ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.3)', marginTop: 2 }}>{type}</Text>
+                <Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.65}
+                  allowFontScaling={false}
+                  style={{ fontSize: 9, color: val ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.3)', marginTop: 2, width: '100%', textAlign: 'center' }}
+                >
+                  {SHORT_SLOT_LABELS[type] || type}
+                </Text>
               </View>
             );
           })}
-          </View>
         </View>
+      </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 20, paddingBottom: 126 }}>
         <View style={{ marginHorizontal: 16, marginBottom: 16, backgroundColor: colors.surface, borderRadius: 24, padding: 20, ...shadows.sm, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)' }}>
@@ -244,7 +273,7 @@ export default function LogScreen() {
                   key={type}
                   disabled={logged}
                   onPress={() => setSelectedType(type)}
-                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 50, backgroundColor: logged ? colors.bg2 : (active ? colors.green : colors.bg2), opacity: logged ? 0.4 : 1 }}
+                  style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 50, backgroundColor: logged ? colors.bg2 : (active ? dangerColor : colors.bg2), opacity: logged ? 0.4 : 1 }}
                 >
                   <Text style={{ fontSize: 12, fontWeight: active ? '700' : '600', color: logged ? colors.t4 : (active ? colors.white : colors.t3) }}>{logged ? `${type} ✓` : type}</Text>
                 </TouchableOpacity>
@@ -254,12 +283,19 @@ export default function LogScreen() {
 
           <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.t3, marginBottom: 12 }}>{t('log.valueMgdl')}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-            <View style={{ flex: 1, backgroundColor: colors.greenXlight, borderRadius: 20, padding: 20, alignItems: 'center', borderWidth: 2, borderColor: colors.greenLight }}>
-              <Text style={{ fontSize: 48, fontWeight: '800', color: colors.green, fontVariant: ['tabular-nums'] }}>{value}</Text>
-              <Text style={{ fontSize: 12, color: colors.t3, marginTop: 4 }}>{t('log.normalRange')}</Text>
-            </View>
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => { setPickerValue(value); setShowValuePicker(true); }}
+              style={{ flex: 1, backgroundColor: dangerBg, borderRadius: 20, padding: 20, alignItems: 'center', borderWidth: 2, borderColor: dangerBorder }}
+            >
+              <Text style={{ fontSize: 48, fontWeight: '800', color: dangerColor, fontVariant: ['tabular-nums'] }}>{value}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
+                <Text style={{ fontSize: 11, color: colors.t3 }}>{t('log.normalRange')} · {valueTarget.low}–{valueTarget.high} mg/dL</Text>
+                <MaterialCommunityIcons name="unfold-more-horizontal" size={14} color={colors.t3} />
+              </View>
+            </TouchableOpacity>
             <View style={{ gap: 10 }}>
-              <TouchableOpacity onPress={() => setValue((v) => Math.min(600, v + 1))} style={{ width: 48, height: 48, backgroundColor: colors.green, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...shadows.md }}>
+              <TouchableOpacity onPress={() => setValue((v) => Math.min(600, v + 1))} style={{ width: 48, height: 48, backgroundColor: dangerColor, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...shadows.md }}>
                 <Text style={{ fontSize: 24, color: colors.white }}>+</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setValue((v) => Math.max(20, v - 1))} style={{ width: 48, height: 48, backgroundColor: colors.bg2, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
@@ -344,7 +380,7 @@ export default function LogScreen() {
                 />
                 <Text style={{ fontSize: 11, fontWeight: '700', color: colors.t3, marginBottom: 8 }}>{t('log.severity')}</Text>
                 <View style={{ flexDirection: 'row', gap: 4, marginBottom: 20 }}>
-                  {[1,2,3,4,5,6,7,8,9,10].map(n => (
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
                     <TouchableOpacity key={n} onPress={() => setSeverityTempValue(n)} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: severityTempValue === n ? colors.gold : colors.bg2, alignItems: 'center', justifyContent: 'center' }}>
                       <Text style={{ fontSize: 12, fontWeight: severityTempValue === n ? '800' : '600', color: severityTempValue === n ? colors.t1 : colors.t3 }}>{n}</Text>
                     </TouchableOpacity>
@@ -365,23 +401,23 @@ export default function LogScreen() {
 
         <Modal visible={severityTarget !== null} animationType="slide" transparent>
           <TouchableWithoutFeedback onPress={() => setSeverityTarget(null)}>
-          <View style={{ flex: 1, backgroundColor: 'transparent', justifyContent: 'flex-end' }}>
-            <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 40, ...shadows.md }} onStartShouldSetResponder={() => true}>
-              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
-              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, marginBottom: 4 }}>{severityTarget}</Text>
-              <Text style={{ fontSize: 13, color: colors.t3, marginBottom: 16 }}>{t('log.severity')}: {severityTempValue}/10</Text>
-              <View style={{ flexDirection: 'row', gap: 4, marginBottom: 20 }}>
-                {[1,2,3,4,5,6,7,8,9,10].map(n => (
-                  <TouchableOpacity key={n} onPress={() => setSeverityTempValue(n)} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: severityTempValue === n ? colors.gold : colors.bg2, alignItems: 'center', justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 12, fontWeight: severityTempValue === n ? '800' : '600', color: severityTempValue === n ? colors.t1 : colors.t3 }}>{n}</Text>
-                  </TouchableOpacity>
-                ))}
+            <View style={{ flex: 1, backgroundColor: 'transparent', justifyContent: 'flex-end' }}>
+              <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 40, ...shadows.md }} onStartShouldSetResponder={() => true}>
+                <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
+                <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, marginBottom: 4 }}>{severityTarget}</Text>
+                <Text style={{ fontSize: 13, color: colors.t3, marginBottom: 16 }}>{t('log.severity')}: {severityTempValue}/10</Text>
+                <View style={{ flexDirection: 'row', gap: 4, marginBottom: 20 }}>
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
+                    <TouchableOpacity key={n} onPress={() => setSeverityTempValue(n)} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: severityTempValue === n ? colors.gold : colors.bg2, alignItems: 'center', justifyContent: 'center' }}>
+                      <Text style={{ fontSize: 12, fontWeight: severityTempValue === n ? '800' : '600', color: severityTempValue === n ? colors.t1 : colors.t3 }}>{n}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <TouchableOpacity onPress={saveSeverity} style={{ paddingVertical: 14, borderRadius: 9999, backgroundColor: colors.green, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={saveSeverity} style={{ paddingVertical: 14, borderRadius: 9999, backgroundColor: colors.green, alignItems: 'center' }}>
-                <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
-              </TouchableOpacity>
             </View>
-          </View>
           </TouchableWithoutFeedback>
         </Modal>
 
@@ -493,7 +529,102 @@ export default function LogScreen() {
             </View>
           </View>
         </Modal>
+
       </ScrollView>
+
+      {showValuePicker && (
+        <Modal visible animationType="slide" transparent onRequestClose={() => setShowValuePicker(false)}>
+          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+            <Pressable
+              onPress={() => setShowValuePicker(false)}
+              style={{ flex: 1 }}
+            />
+            <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 36, ...shadows.md }}>
+              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
+              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 4 }}>{t('log.valueMgdl')}</Text>
+              <Text style={{ fontSize: 12, color: colors.t3, textAlign: 'center', marginBottom: 12 }}>
+                {t('log.normalRange')} · {valueTarget.low}–{valueTarget.high} mg/dL
+              </Text>
+              <View style={{ height: VALUE_PICKER_HEIGHT, marginBottom: 16, overflow: 'hidden' }}>
+                <View
+                  pointerEvents="none"
+                  style={{
+                    position: 'absolute',
+                    top: VALUE_ITEM_HEIGHT * 2,
+                    left: 50,
+                    right: 50,
+                    height: VALUE_ITEM_HEIGHT,
+                    backgroundColor: 0,
+                    borderWidth: 2,
+                    borderColor: dangerBorder,
+                    zIndex: 1,
+                    borderLeftWidth: 0,
+                    borderRightWidth: 0,
+                  }}
+                />
+                <ScrollView
+                  ref={valueScrollRef}
+                  style={{ flex: 1 }}
+                  contentOffset={{ x: 0, y: Math.max(0, pickerValue - 20) * VALUE_ITEM_HEIGHT }}
+                  onLayout={() => {
+                    valueScrollRef.current?.scrollTo({
+                      y: Math.max(0, pickerValue - 20) * VALUE_ITEM_HEIGHT,
+                      animated: false,
+                    });
+                  }}
+                  showsVerticalScrollIndicator={false}
+                  scrollEnabled
+                  nestedScrollEnabled
+                  bounces={false}
+                  overScrollMode="never"
+                  snapToInterval={VALUE_ITEM_HEIGHT}
+                  snapToAlignment="start"
+                  decelerationRate="fast"
+                  contentContainerStyle={{ paddingVertical: VALUE_ITEM_HEIGHT * 2 }}
+                  onScroll={(e) => {
+                    const index = Math.round(e.nativeEvent.contentOffset.y / VALUE_ITEM_HEIGHT);
+                    const next = Math.min(600, Math.max(20, index + 20));
+                    if (next !== pickerValue) setPickerValue(next);
+                  }}
+                  scrollEventThrottle={16}
+                >
+                  {VALUE_OPTIONS.map((item) => {
+                    const selected = item === pickerValue;
+                    return (
+                      <View key={item} style={{ height: VALUE_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
+                        <Text
+                          style={{
+                            fontSize: selected ? 26 : 18,
+                            fontWeight: selected ? '800' : '600',
+                            color: selected ? dangerColor : colors.t3,
+                            fontVariant: ['tabular-nums'],
+                          }}
+                        >
+                          {item}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                <TouchableOpacity
+                  onPress={() => setShowValuePicker(false)}
+                  style={{ flex: 1, paddingVertical: 14, borderRadius: 9999, backgroundColor: colors.bg2, alignItems: 'center' }}
+                >
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t2 }}>{t('common.cancel')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => { setValue(pickerValue); setShowValuePicker(false); }}
+                  style={{ flex: 2, paddingVertical: 14, borderRadius: 9999, backgroundColor: dangerColor, alignItems: 'center' }}
+                >
+                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+      )}
     </View>
   );
 }

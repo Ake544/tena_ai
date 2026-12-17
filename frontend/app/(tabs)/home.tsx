@@ -230,8 +230,7 @@ export default function HomeScreen() {
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: colors.red }}>{t('home.highReadings')}</Text>
               <Text style={{ fontSize: 12, color: colors.t3, marginTop: 2, lineHeight: 16 }}>{t('home.highReadingsSub', { count: stats.today_high_count })}</Text>
-            </View>
-            <Text style={{ color: colors.t3, fontSize: 16 }}>›</Text>
+          </View>
           </TouchableOpacity>
         )}
 

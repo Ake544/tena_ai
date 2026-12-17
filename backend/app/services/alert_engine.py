@@ -71,22 +71,48 @@ def _check_high_fasting_trend(patient_id, db, now) -> Alert | None:
 
 
 def _check_critical_high(patient_id, db, now) -> Alert | None:
+    cutoff = now - timedelta(hours=6)
+    high_thresholds = {
+        "Post-Breakfast": 180,
+        "Post-Lunch": 180,
+        "Bedtime": 150,
+        "Fasting": 130,
+        "Pre-Lunch": 130,
+        "Pre-Dinner": 130,
+    }
     recent = db.query(GlucoseLog).filter(
         GlucoseLog.patient_id == patient_id,
-        GlucoseLog.timestamp >= now - timedelta(hours=6),
-        GlucoseLog.value > 400,
-    ).first()
-    if recent:
+        GlucoseLog.timestamp >= cutoff,
+    ).all()
+    triggered = None
+    for log in recent:
+        threshold = high_thresholds.get(log.reading_type)
+        if threshold is not None and log.value is not None and log.value > threshold:
+            triggered = log
+            break
+    if triggered:
         existing = db.query(Alert).filter(
             Alert.patient_id == patient_id,
             Alert.category == "critical_high",
-            Alert.created_at >= now - timedelta(hours=6),
+            Alert.created_at >= cutoff,
         ).first()
         if not existing:
             return Alert(
                 patient_id=patient_id,
-                title="Critical high glucose",
-                body=f"Your glucose reading is {recent.value} mg/dL — dangerously high. Take your fast-acting medication as prescribed. Drink water and avoid eating until your level drops. Seek emergency care if you experience nausea, confusion, or difficulty breathing.",
+                title="High (above target)",
+                body=f"""High (above target)
+
+Your glucose reading is {triggered.value} mg/dL, which is above your target. Wash and dry your hands, then test again to confirm. If it stays high, contact your doctor today, and do not change your medicine dose unless your care plan or doctor tells you to. Seek emergency care immediately if you have vomiting, stomach pain, deep or difficult breathing, fruity-smelling breath, confusion, or unusual sleepiness.
+
+In Afaan Oromo:
+
+Ol’aanaa
+
+Safarri sukkaara keessanii {triggered.value} mg/dL dha; kun karoora keessanii ol. Harka keessan dhiqaa gogsaa, mirkaneessuufis irra deebi’aa safaraa. Yoo ol’aanaa ta’ee ture, har’uma doktora keessan quunnamaa; karoorri kunuunsa keessanii yookiin doktorri keessan yoo isinitti hime malee hamma qorichaa hin jijjiirinaa. Yoo isin ol deebisaa, garaa isin dhukkubaa, hafuura baafachuun isinitti ulfaataa yookiin gad fagaataa, afuurri keessan urgaa fuduraa qabaataa, sammuun isinitti makamaa yookiin hirribni hin baratamne isin qabate, battaluma sana yaala hatattamaa barbaadaa.
+
+ከፍተኛ (ከዒላማው በላይ)
+
+የደምዎ የስኳር መጠን {triggered.value} mg/dL ሲሆን ከዒላማዎ በላይ ነው። እጅዎን ታጥበው ካደረቁ በኋላ ለማረጋገጥ እንደገና ይመርምሩ። ከፍ ብሎ ከቀጠለ ዛሬውኑ ሐኪምዎን ያማክሩ፤ የሕክምና ዕቅድዎ ወይም ሐኪምዎ ካላዘዘዎት በስተቀር የመድኃኒትዎን መጠን አይቀይሩ። ማስታወክ፣ የሆድ ሕመም፣ ጥልቅ ወይም አስቸጋሪ አተነፋፈስ፣ ፍራፍሬ የሚመስል የትንፋሽ ጠረን፣ ግራ መጋባት ወይም ያልተለመደ እንቅልፍ ካጋጠመዎት ወዲያውኑ የድንገተኛ ሕክምና ያግኙ።""",
                 severity="urgent",
                 category="critical_high",
                 action=ACTIONS["critical_high"],
@@ -95,22 +121,48 @@ def _check_critical_high(patient_id, db, now) -> Alert | None:
 
 
 def _check_critical_low(patient_id, db, now) -> Alert | None:
+    cutoff = now - timedelta(hours=6)
+    low_thresholds = {
+        "Post-Breakfast": 70,
+        "Post-Lunch": 70,
+        "Bedtime": 70,
+        "Fasting": 70,
+        "Pre-Lunch": 70,
+        "Pre-Dinner": 70,
+    }
     recent = db.query(GlucoseLog).filter(
         GlucoseLog.patient_id == patient_id,
-        GlucoseLog.timestamp >= now - timedelta(hours=6),
-        GlucoseLog.value < 70,
-    ).first()
-    if recent:
+        GlucoseLog.timestamp >= cutoff,
+    ).all()
+    triggered = None
+    for log in recent:
+        threshold = low_thresholds.get(log.reading_type)
+        if threshold is not None and log.value is not None and log.value < threshold:
+            triggered = log
+            break
+    if triggered:
         existing = db.query(Alert).filter(
             Alert.patient_id == patient_id,
             Alert.category == "critical_low",
-            Alert.created_at >= now - timedelta(hours=6),
+            Alert.created_at >= cutoff,
         ).first()
         if not existing:
             return Alert(
                 patient_id=patient_id,
-                title="Low glucose alert",
-                body=f"Your glucose is {recent.value} mg/dL — below the safe range. Consume 15g of fast-acting carbohydrates (juice, glucose tablets, or regular soda). Recheck in 15 minutes. If still low, repeat. Seek help if you feel confused or cannot swallow.",
+                title="Low (below target)",
+                body=f"""Low (below target)
+
+Your glucose reading is {triggered.value} mg/dL, which is below your target. If you are awake and can swallow, take 15 g of fast-acting sugar now (such as half a cup of juice or regular soda), then test again after 15 minutes. Repeat if it is still below 70 mg/dL, and eat a meal or snack once it recovers. If you are confused, fainting, having a seizure, or cannot swallow, someone must call for emergency help immediately and put nothing in your mouth.
+
+In Afaan Oromo:
+
+Gadi aanaa
+
+Safarri sukkaara keessanii {triggered.value} mg/dL dha; kun karoora keessanii gadi. Yoo dammaqxanii jirtanii fi liqimsuu dandeessan, amma sukkaara dafee hojjetu giraama 15 (fkn. cuunfaa yookiin lallaafaa sukkaara qabu walakkaa kubbaayyaa) fudhadhaa, daqiiqaa 15 boodas irra deebi’aa safaraa. Yoo ammas 70 mg/dL gadi ta’e irra deebi’aa fudhadhaa; yeroo sirratu immoo nyaata nyaadhaa. Yoo sammuun isinitti makame, of wallaaltan, gaggabdan yookiin liqimsuu dadhabdan, namni biraa battaluma sana gargaarsa hatattamaa waamuu qaba; afaan keessan keessas homaa kaa’uu hin qabu.
+
+ዝቅተኛ (ከዒላማው በታች)
+
+የደምዎ የስኳር መጠን {triggered.value} mg/dL ሲሆን ከዒላማዎ በታች ነው። ንቁ ከሆኑና መዋጥ ከቻሉ አሁኑኑ 15 ግራም ፈጥኖ የሚሠራ ስኳር (ለምሳሌ ግማሽ ኩባያ ጭማቂ ወይም ስኳር ያለው ለስላሳ መጠጥ) ይውሰዱ፤ ከ15 ደቂቃ በኋላ እንደገና ይመርምሩ። አሁንም ከ70 mg/dL በታች ከሆነ ደግመው ይውሰዱ። ከተስተካከለ በኋላ ምግብ ወይም መክሰስ ይብሉ። ግራ ከተጋቡ፣ ራስዎን ሊስቱ ከሆነ፣ የሚያንቀጠቅጥዎ ከሆነ ወይም መዋጥ ካልቻሉ ሌላ ሰው ወዲያውኑ የድንገተኛ ሕክምና እርዳታ መጥራት አለበት፤ በአፍዎም ውስጥ ምንም ነገር መደረግ የለበትም።""",
                 severity="urgent",
                 category="critical_low",
                 action=ACTIONS["critical_low"],
