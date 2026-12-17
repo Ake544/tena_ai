@@ -4,7 +4,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput, Modal,
 import { useRouter } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Card from '../../components/Card';
-import Spinner from '../../components/Spinner';
+import { ProfileSkeleton } from '../../components/Skeletons';
 import { colors, typography, shadows } from '../../constants/theme';
 import { authService } from '../../services/auth';
 import { patientService } from '../../services/patient';
@@ -76,6 +76,13 @@ export default function ProfileScreen() {
   const memberYear = profile?.created_at
     ? new Date(profile.created_at).getFullYear()
     : null;
+
+  const activeLanguage = (i18n.language || 'en').split('-')[0];
+  const currentLanguageLabel = activeLanguage === 'am'
+    ? t('profile.amharic')
+    : activeLanguage === 'af'
+      ? t('profile.afaanOromo')
+      : t('profile.english');
 
   const handleLogout = () => {
     Alert.alert(
@@ -149,10 +156,13 @@ export default function ProfileScreen() {
           'Could not enable notifications. Please check your device settings and try again.',
         );
       }
+    } else {
+      await pushService.unregister();
     }
   };
 
   const handleLanguageChange = async (lang: string) => {
+    queryClient.setQueryData(['profile'], (old: any) => (old ? { ...old, language: lang } : old));
     try {
       await patientService.updateProfile({ language: lang });
       await storageService.setLanguage(lang);
@@ -325,14 +335,11 @@ export default function ProfileScreen() {
     return entries.map(e => e.frequency ? `${e.name} · ${e.frequency}` : e.name).join(', ');
   };
 
-  return loading ? (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
-      <Spinner />
-    </View>
-  ) : (
+  if (loading) return <ProfileSkeleton />;
+
+  return (
     <View style={styles.container}>
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.greenHeader}>
+      <View style={styles.greenHeader}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
@@ -342,11 +349,12 @@ export default function ProfileScreen() {
             <View style={styles.badgePill}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Feather name="flag" size={14} color="rgba(255,255,255,0.8)" />
-                <Text style={styles.badgePillText}>{profile?.language === 'am' ? t('profile.amharic') : t('profile.english')}</Text>
+                <Text style={styles.badgePillText}>{currentLanguageLabel}</Text>
               </View>
             </View>
           </View>
-        </View>
+      </View>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={styles.statsGrid}>
           <Card variant="sm" style={styles.statCard}>
             <Text style={styles.statLabel}>{t('onboarding.age')}</Text>
@@ -436,7 +444,7 @@ export default function ProfileScreen() {
               <View style={styles.settingIcon}><Feather name="globe" size={20} color={colors.t1} /></View>
               <View style={styles.settingContent}>
                 <Text style={styles.settingLabel}>{t('profile.language')}</Text>
-                <Text style={styles.settingSub}>{t('profile.english')} - {t('profile.amharic')}</Text>
+                <Text style={styles.settingSub}>{currentLanguageLabel}</Text>
               </View>
               <Text style={styles.chevron}>›</Text>
             </View>
@@ -738,8 +746,8 @@ export default function ProfileScreen() {
                 onPress={() => handleLanguageChange('en')}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4 }}
               >
-                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: (profile?.language || 'en') === 'en' ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
-                  {(profile?.language || 'en') === 'en' && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
+                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: activeLanguage === 'en' ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
+                  {activeLanguage === 'en' && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
                 </View>
                 <Text style={{ fontSize: 16, fontWeight: '600', color: colors.t1 }}>{t('profile.english')}</Text>
               </TouchableOpacity>
@@ -747,10 +755,19 @@ export default function ProfileScreen() {
                 onPress={() => handleLanguageChange('am')}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4 }}
               >
-                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: (profile?.language || 'en') === 'am' ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
-                  {(profile?.language || 'en') === 'am' && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
+                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: activeLanguage === 'am' ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
+                  {activeLanguage === 'am' && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
                 </View>
                 <Text style={{ fontSize: 16, fontWeight: '600', color: colors.t1 }}>{t('profile.amharic')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => handleLanguageChange('af')}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4 }}
+              >
+                <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: activeLanguage === 'af' ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
+                  {activeLanguage === 'af' && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
+                </View>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: colors.t1 }}>{t('profile.afaanOromo')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -807,6 +824,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     paddingHorizontal: 24,
     alignItems: 'center',
+    flexShrink: 0,
   },
   avatar: {
     width: 72,
@@ -855,7 +873,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 96,
+    paddingBottom: 126,
   },
   statsGrid: {
     flexDirection: 'row',

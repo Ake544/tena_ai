@@ -44,12 +44,12 @@ export const medicationService = {
   },
 
   async markTaken(id: string, time: string): Promise<Medication> {
-    const res = await api.post(`/medications/${id}/taken?time=${encodeURIComponent(time)}`);
+    const res = await api.post(`/medications/${id}/taken?time=${encodeURIComponent(time)}`, { time });
     return res.data;
   },
 
   async markSkip(id: string, time: string): Promise<Medication> {
-    const res = await api.post(`/medications/${id}/skip?time=${encodeURIComponent(time)}`);
+    const res = await api.post(`/medications/${id}/skip?time=${encodeURIComponent(time)}`, { time });
     return res.data;
   },
 

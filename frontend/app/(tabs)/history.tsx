@@ -7,6 +7,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, typography, shadows } from '../../constants/theme';
 import Card from '../../components/Card';
 import Spinner from '../../components/Spinner';
+import { HistorySkeleton } from '../../components/Skeletons';
 import { historyService } from '../../services/history';
 import { exportService } from '../../services/export';
 import { symptomService } from '../../services/symptom';
@@ -92,11 +93,9 @@ export default function HistoryScreen() {
       </View>
 
       {loading ? (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <Spinner color={colors.green} />
-        </View>
+        <HistorySkeleton />
       ) : (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 96 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 126 }}>
           <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginBottom: 16 }}>
             <Card variant="sm" style={{ flex: 1, alignItems: 'center', ...shadows.sm }}>
               <Text style={{ fontSize: 22, fontWeight: '800', color: colors.green }}>{summary?.days_in_range ?? 0}</Text>

@@ -6,10 +6,12 @@ from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from datetime import datetime, timedelta, timezone
 from app.core.database import SessionLocal
+from app.core.redis import get_redis
 from app.models.medication import Medication, Appointment
 from app.models.glucose import GlucoseLog
 from app.models.patient import Patient
 from app.services.notification import send_to_patient, retry_pending
+from app.services.tip_generator import generate_tip
 
 logger = logging.getLogger(__name__)
 scheduler = BackgroundScheduler()
@@ -232,6 +234,74 @@ def appointment_reminders():
         db.close()
 
 
+def _safe_zone(tz_name: str | None) -> ZoneInfo:
+    try:
+        return ZoneInfo(tz_name or "Africa/Addis_Ababa")
+    except Exception:
+        return ZoneInfo("Africa/Addis_Ababa")
+
+
+def send_daily_tip(patient_id: str):
+    db = SessionLocal()
+    try:
+        patient = db.query(Patient).filter(Patient.id == patient_id).first()
+        if not patient:
+            return
+        local_date = datetime.now(_safe_zone(patient.timezone)).strftime("%Y-%m-%d")
+        r = get_redis()
+        notify_key = f"tip_notify_{patient.id}_{local_date}"
+        if r.get(notify_key):
+            return
+        result = generate_tip(patient, db)
+        if not result:
+            return
+        if (patient.language or "en") == "am":
+            title = "የዛሬ ምክርዎ ዝግጁ ነው"
+            fallback_body = "የዛሬን ምክር ለማየት ጤናችን AIን ይክፈቱ።"
+        else:
+            title = "Your daily tip is ready"
+            fallback_body = "Open Tenachin AI to see today's tip."
+        body = result.get("title") or fallback_body
+        send_to_patient(str(patient.id), title, body, {"screen": "tips"})
+        r.setex(notify_key, 60 * 60 * 36, "1")
+        logger.info(f"Daily tip notification sent for patient {patient.id}")
+    except Exception as e:
+        logger.error(f"Daily tip notification failed for {patient_id}: {e}")
+    finally:
+        db.close()
+
+
+def schedule_tip(patient):
+    patient_id = str(patient.id)
+    unschedule_tip(patient_id)
+    tz = _safe_zone(patient.timezone)
+    scheduler.add_job(
+        send_daily_tip,
+        CronTrigger(hour=8, minute=0, timezone=tz),
+        id=f"tip_{patient_id}",
+        args=[patient_id],
+        replace_existing=True,
+        misfire_grace_time=3600,
+    )
+
+
+def unschedule_tip(patient_id: str):
+    job_id = f"tip_{patient_id}"
+    if scheduler.get_job(job_id):
+        scheduler.remove_job(job_id)
+
+
+def reschedule_all_tip_jobs():
+    db = SessionLocal()
+    try:
+        patients = db.query(Patient).all()
+        for patient in patients:
+            schedule_tip(patient)
+        logger.info(f"Rescheduled daily tips for {len(patients)} patients")
+    finally:
+        db.close()
+
+
 def start():
     scheduler.add_job(reset_taken_today, CronTrigger(hour=0, minute=0, timezone="UTC"), id="reset_taken_today", replace_existing=True)
     scheduler.add_job(glucose_nudge, CronTrigger(hour=6, minute=0, timezone="UTC"), id="glucose_nudge", replace_existing=True)
@@ -240,6 +310,7 @@ def start():
     scheduler.add_job(retry_pending, IntervalTrigger(minutes=5), id="retry_pending", replace_existing=True)
     scheduler.start()
     reschedule_all_medications()
+    reschedule_all_tip_jobs()
     logger.info("Scheduler started — event-based med reminders")
 
 

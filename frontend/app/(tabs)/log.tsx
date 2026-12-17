@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import Button from '../../components/Button';
 import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
+import { classifyGlucose } from '../../constants/glucoseTargets';
 import Spinner from '../../components/Spinner';
+import { LogSkeleton } from '../../components/Skeletons';
 import { patientService } from '../../services/patient';
 import { dbService } from '../../services/db';
 import { syncService } from '../../services/sync';
@@ -203,11 +205,9 @@ export default function LogScreen() {
 
   const allReadingTypes = ['Fasting', 'Post-Breakfast', 'Pre-Lunch', 'Post-Lunch', 'Pre-Dinner', 'Bedtime'];
 
-  return loading ? (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
-      <Spinner />
-    </View>
-  ) : (
+  if (loading) return <LogSkeleton />;
+
+  return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ backgroundColor: colors.green, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 24, flexShrink: 0 }}>
         <View style={{ marginBottom: 20 }}>
@@ -218,7 +218,8 @@ export default function LogScreen() {
           {allReadingTypes.map((type, i) => {
             const slot = todaySlots.find(s => s.reading_type === type);
             const val = slot?.value;
-            const color = val ? (val > 180 ? '#f87171' : '#6ee7b7') : 'rgba(255,255,255,0.25)';
+            const status = val != null ? classifyGlucose(val, type).status : null;
+            const color = status === 'high' ? '#f87171' : status === 'low' ? '#fca5a5' : status === 'normal' ? '#6ee7b7' : 'rgba(255,255,255,0.25)';
             return (
               <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 8, alignItems: 'center' }}>
                 <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val ?? '—'}</Text>
@@ -229,7 +230,7 @@ export default function LogScreen() {
           </View>
         </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 20, paddingBottom: 96 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 20, paddingBottom: 126 }}>
         <View style={{ marginHorizontal: 16, marginBottom: 16, backgroundColor: colors.surface, borderRadius: 24, padding: 20, ...shadows.sm, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)' }}>
           <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t1, marginBottom: 14 }}>{t('log.addReading')}</Text>
 

@@ -29,6 +29,7 @@ from app.services.otp import (
     clear_cooldown,
 )
 from app.core.limiter import limiter
+from app.core.scheduler import schedule_tip
 import uuid
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -69,6 +70,7 @@ def signup(request: Request, payload: PatientCreate, db: Session = Depends(get_d
     db.add(patient)
     db.commit()
     db.refresh(patient)
+    schedule_tip(patient)
 
     otp = generate_otp()
     store_otp(r, payload.email, otp)

@@ -6,6 +6,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, shadows } from '../constants/theme';
 import { useTranslation } from 'react-i18next';
 import { medicationService, Appointment } from '../services/medication';
+import { AppointmentsSkeleton } from '../components/Skeletons';
 
 const appointmentTypes = ['Check-up', 'Follow-up', 'Lab test', 'Consultation', 'Emergency'];
 
@@ -21,7 +22,7 @@ export default function AppointmentsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: appointments = [] } = useQuery({ queryKey: ['appointments'], queryFn: medicationService.listAppointments, retry: false });
+  const { data: appointments = [], isPending: apptsLoading } = useQuery({ queryKey: ['appointments'], queryFn: medicationService.listAppointments, retry: false });
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Appointment | null>(null);
   const [title, setTitle] = useState('');
@@ -103,6 +104,8 @@ export default function AppointmentsScreen() {
       }},
     ]);
   };
+
+  if (apptsLoading) return <AppointmentsSkeleton />;
 
   const upcoming = appointments.filter(a => new Date(a.date) >= new Date());
   const past = appointments.filter(a => new Date(a.date) < new Date());

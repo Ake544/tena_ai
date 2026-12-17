@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta
 from app.core.database import get_db
 from app.core.scheduler import schedule_medication, unschedule_medication, trigger_reschedule_all_medications
 from app.models.patient import Patient
 from app.models.medication import Medication
-from app.schemas.medication import MedicationCreate, MedicationUpdate, MedicationResponse
+from app.schemas.medication import MedicationActionTime, MedicationCreate, MedicationUpdate, MedicationResponse
 from app.routers.patient import get_current_patient
 import logging
 import re
@@ -119,15 +119,33 @@ def delete_medication(med_id: str, current_patient: Patient = Depends(get_curren
     db.commit()
 
 
+def _resolve_action_time(med: Medication, time: str | None, payload: MedicationActionTime | None) -> str:
+    incoming = time or (payload.time if payload else None)
+    stored_times = _split_times(med.times)
+    if incoming:
+        stored = _match_time(incoming, stored_times)
+        if stored is None:
+            raise HTTPException(status_code=400, detail=f"Time '{incoming}' is not a valid time for this medication")
+        return stored
+    done = set(_split_times(med.taken_times)) | set(_split_times(med.skipped_times))
+    pending = [t for t in stored_times if t not in done]
+    if not pending:
+        raise HTTPException(status_code=400, detail="No pending doses for this medication")
+    return pending[0]
+
+
 @router.post("/{med_id}/taken", response_model=MedicationResponse)
-def mark_taken(med_id: str, time: str = Query(...), current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
+def mark_taken(
+    med_id: str,
+    time: str | None = Query(default=None),
+    payload: MedicationActionTime | None = Body(default=None),
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
     med = db.query(Medication).filter(Medication.id == med_id, Medication.patient_id == current_patient.id).first()
     if not med:
         raise HTTPException(status_code=404, detail="Medication not found")
-    stored = _match_time(time, _split_times(med.times))
-    if stored is None:
-        raise HTTPException(status_code=400, detail=f"Time '{time}' is not a valid time for this medication")
-    time = stored
+    time = _resolve_action_time(med, time, payload)
 
     current_taken = set(_split_times(med.taken_times))
     current_taken.add(time)
@@ -144,14 +162,17 @@ def mark_taken(med_id: str, time: str = Query(...), current_patient: Patient = D
 
 
 @router.post("/{med_id}/skip", response_model=MedicationResponse)
-def mark_skip(med_id: str, time: str = Query(...), current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
+def mark_skip(
+    med_id: str,
+    time: str | None = Query(default=None),
+    payload: MedicationActionTime | None = Body(default=None),
+    current_patient: Patient = Depends(get_current_patient),
+    db: Session = Depends(get_db),
+):
     med = db.query(Medication).filter(Medication.id == med_id, Medication.patient_id == current_patient.id).first()
     if not med:
         raise HTTPException(status_code=404, detail="Medication not found")
-    stored = _match_time(time, _split_times(med.times))
-    if stored is None:
-        raise HTTPException(status_code=400, detail=f"Time '{time}' is not a valid time for this medication")
-    time = stored
+    time = _resolve_action_time(med, time, payload)
 
     current_skipped = set(_split_times(med.skipped_times))
     current_skipped.add(time)

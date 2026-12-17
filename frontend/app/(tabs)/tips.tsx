@@ -7,6 +7,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import Card from '../../components/Card';
 import { colors, typography } from '../../constants/theme';
 import { tipService } from '../../services/tips';
+import { TipsSkeleton } from '../../components/Skeletons';
 
 const { width } = Dimensions.get('window');
 
@@ -55,18 +56,13 @@ export default function TipsScreen() {
       <View style={styles.titleRow}>
         <View>
           <Text style={styles.title}>{t('tips.title')}</Text>
-          <Text style={styles.titleSub}>{tips.length > 0 ? t('tips.dailyTip', { count: tips.length }) : t('tips.loading')}</Text>
+          <Text style={styles.titleSub}>{isLoading ? ' ' : tips.length > 0 ? t('tips.dailyTip', { count: tips.length }) : t('tips.noTips')}</Text>
         </View>
-        {tips.length > 0 && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{tips.length} {t('tips.new')}</Text>
-          </View>
-        )}
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         {isLoading ? (
-          <Text style={{ textAlign: 'center', color: colors.t3, marginTop: 40 }}>{t('tips.loading')}</Text>
+          <TipsSkeleton />
         ) : tips.length === 0 ? (
           <View style={{ alignItems: 'center', marginTop: 40 }}>
             <Feather name="info" size={40} color={colors.t4} />
@@ -151,7 +147,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingBottom: 96,
+    paddingBottom: 126,
   },
   tipCard: {
     borderRadius: 24,

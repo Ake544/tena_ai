@@ -2,6 +2,7 @@ import logging
 import json
 import re
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from groq import Groq
 from app.core.config import get_settings
 from app.models.patient import Patient
@@ -231,7 +232,11 @@ def _fallback_tip(state: str) -> dict:
 
 def generate_tip(patient: Patient, db, force: bool = False) -> dict | None:
     r = get_redis()
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        tz = ZoneInfo(patient.timezone or "Africa/Addis_Ababa")
+    except Exception:
+        tz = ZoneInfo("Africa/Addis_Ababa")
+    today_str = datetime.now(tz).strftime("%Y-%m-%d")
     cache_key = f"tip_{patient.id}_{today_str}"
     if not force:
         cached = r.get(cache_key)

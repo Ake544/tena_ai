@@ -7,6 +7,7 @@ import { colors, shadows } from '../constants/theme';
 import { useTranslation } from 'react-i18next';
 import { medicationService, Medication } from '../services/medication';
 import Spinner from '../components/Spinner';
+import { MedicationsSkeleton } from '../components/Skeletons';
 
 const frequencies = ['Once daily', 'Twice daily', 'Three times daily', 'As needed'];
 
@@ -21,7 +22,7 @@ export default function MedicationsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: medications = [] } = useQuery({ queryKey: ['medications'], queryFn: medicationService.list, retry: false });
+  const { data: medications = [], isPending: medsLoading } = useQuery({ queryKey: ['medications'], queryFn: medicationService.list, retry: false });
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState<Medication | null>(null);
   const [name, setName] = useState('');
@@ -51,6 +52,15 @@ export default function MedicationsScreen() {
     setShowModal(true);
   };
 
+  const getErrorMessage = (err: any, fallback: string) => {
+    const data = err?.response?.data;
+    if (typeof data?.detail === 'string') return data.detail;
+    if (Array.isArray(data?.errors) && data.errors.length > 0) {
+      return data.errors.map((e: any) => e?.message || e?.field).filter(Boolean).join('\n');
+    }
+    return fallback;
+  };
+
   const handleSave = async () => {
     if (!name.trim() || !dose.trim()) {
       Alert.alert(t('medications.required'), t('medications.required'));
@@ -65,7 +75,7 @@ export default function MedicationsScreen() {
       setShowModal(false);
       queryClient.invalidateQueries({ queryKey: ['medications'] });
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.response?.data?.detail || t('medications.errorSave'));
+      Alert.alert(t('common.error'), getErrorMessage(err, t('medications.errorSave')));
     }
   };
 
@@ -129,7 +139,7 @@ export default function MedicationsScreen() {
       await medicationService.markTaken(med.id, time);
       queryClient.invalidateQueries({ queryKey: ['medications'] });
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.response?.data?.detail || t('medications.errorSave'));
+      Alert.alert(t('common.error'), getErrorMessage(err, t('medications.errorSave')));
     } finally {
       setBusyId(null);
     }
@@ -147,11 +157,13 @@ export default function MedicationsScreen() {
       await medicationService.markSkip(med.id, time);
       queryClient.invalidateQueries({ queryKey: ['medications'] });
     } catch (err: any) {
-      Alert.alert(t('common.error'), err.response?.data?.detail || t('medications.errorSave'));
+      Alert.alert(t('common.error'), getErrorMessage(err, t('medications.errorSave')));
     } finally {
       setBusyId(null);
     }
   };
+
+  if (medsLoading) return <MedicationsSkeleton />;
 
   const takenCount = medications.filter(m => m.taken_today).length;
   const adherence = medications.length > 0 ? Math.round((takenCount / medications.length) * 100) : 0;

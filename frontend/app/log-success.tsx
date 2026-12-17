@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, shadows } from '../constants/theme';
+import { classifyGlucose } from '../constants/glucoseTargets';
 import { patientService } from '../services/patient';
 import { syncService } from '../services/sync';
 
@@ -28,7 +29,11 @@ export default function LogSuccessScreen() {
   }, []);
 
   const numValue = parseInt(value || '0', 10);
-  const isNormal = numValue >= 70 && numValue <= 180;
+  const { status, target } = classifyGlucose(numValue, reading_type);
+  const isNormal = status === 'normal';
+  const isLow = status === 'low';
+  const readingLabel = reading_type || '';
+  const targetLabel = t(`logSuccess.targets.${target.labelKey}`);
   const affirmationKey: Record<string, string> = {
     Fasting: 'affirmation1',
     'Post-Breakfast': 'affirmation2',
@@ -38,22 +43,29 @@ export default function LogSuccessScreen() {
     Bedtime: 'affirmation6',
   };
   const affirmation = t(`logSuccess.${affirmationKey[reading_type || ''] || 'fallback'}`);
+  const valueColor = isNormal ? colors.green : isLow ? colors.red : '#9A6200';
+  const iconBg = isNormal ? colors.greenLight : isLow ? colors.redLight : colors.goldLight;
+  const statusLabel = isNormal
+    ? t('logSuccess.inRangeLabel')
+    : isLow
+      ? t('logSuccess.lowLabel')
+      : t('logSuccess.highLabel');
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 }}>
-        <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: isNormal ? colors.greenLight : colors.goldLight, alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
+        <View style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: iconBg, alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
           {isNormal ? (
             <Feather name="check" size={40} color={colors.green} />
           ) : (
-            <Feather name="alert-triangle" size={36} color="#9A6200" />
+            <Feather name="alert-triangle" size={36} color={isLow ? colors.red : '#9A6200'} />
           )}
         </View>
 
         <Text style={{ fontSize: 28, fontWeight: '800', color: colors.t1, textAlign: 'center' }}>{t('logSuccess.title')}</Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 16 }}>
-          <Text style={{ fontSize: 52, fontWeight: '800', color: isNormal ? colors.green : '#9A6200', fontVariant: ['tabular-nums'] }}>{value}</Text>
+          <Text style={{ fontSize: 52, fontWeight: '800', color: valueColor, fontVariant: ['tabular-nums'] }}>{value}</Text>
           <Text style={{ fontSize: 16, color: colors.t3 }}>mg/dL</Text>
         </View>
 
@@ -61,7 +73,14 @@ export default function LogSuccessScreen() {
           <Text style={{ fontSize: 13, fontWeight: '600', color: colors.t2 }}>{reading_type}</Text>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 24, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)', ...shadows.sm }}>
+        <View style={{ paddingVertical: 5, paddingHorizontal: 12, borderRadius: 50, backgroundColor: isNormal ? colors.greenLight : isLow ? colors.redLight : colors.goldLight, marginTop: 8 }}>
+          <Text style={{ fontSize: 12, fontWeight: '700', color: valueColor }}>{statusLabel}</Text>
+        </View>
+        <Text style={{ fontSize: 11, color: colors.t3, marginTop: 6, textAlign: 'center' }}>
+          {t('logSuccess.targetSummary', { readingType: readingLabel, low: target.low, high: target.high })}
+        </Text>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)', ...shadows.sm }}>
           <MaterialCommunityIcons name="fire" size={28} color={colors.gold2} />
           <View>
             <Text style={{ fontSize: 22, fontWeight: '800', color: colors.t1, fontVariant: ['tabular-nums'] }}>{streak}</Text>
@@ -69,20 +88,41 @@ export default function LogSuccessScreen() {
           </View>
         </View>
 
-        <View style={{ marginTop: 24, backgroundColor: colors.greenXlight, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.08)' }}>
-          <Text style={{ fontSize: 13, color: colors.green, lineHeight: 20, textAlign: 'center' }}>{affirmation}</Text>
-        </View>
-
-        {!isNormal && (
-          <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Feather name="info" size={14} color={colors.t3} />
-            <Text style={{ fontSize: 12, color: colors.t3 }}>{t('logSuccess.patternWarning')}</Text>
+        {isNormal ? (
+          <View style={{ marginTop: 20, backgroundColor: colors.greenXlight, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.08)' }}>
+            <Text style={{ fontSize: 13, color: colors.green, lineHeight: 20, textAlign: 'center' }}>{affirmation}</Text>
+          </View>
+        ) : (
+          <View style={{ marginTop: 20, backgroundColor: isLow ? colors.redLight : colors.goldLight, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: isLow ? 'rgba(217,79,61,0.18)' : 'rgba(154,98,0,0.18)', width: '100%' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Feather name="alert-circle" size={18} color={isLow ? colors.red : '#9A6200'} />
+              <Text style={{ fontSize: 14, fontWeight: '800', color: isLow ? colors.red : '#9A6200', flex: 1 }}>
+                {t(isLow ? 'logSuccess.lowTitle' : 'logSuccess.highTitle')}
+              </Text>
+            </View>
+            <Text style={{ fontSize: 12.5, color: colors.t2, lineHeight: 19 }}>
+              {t(isLow ? 'logSuccess.lowBody' : 'logSuccess.highBody', {
+                low: target.low,
+                high: target.high,
+                readingType: targetLabel,
+              })}
+            </Text>
+            {isLow && numValue < 54 && (
+              <Text style={{ fontSize: 12.5, color: colors.red, fontWeight: '700', lineHeight: 19, marginTop: 8 }}>
+                {t('logSuccess.lowSevere')}
+              </Text>
+            )}
+            {!isLow && numValue >= 300 && (
+              <Text style={{ fontSize: 12.5, color: '#9A6200', fontWeight: '700', lineHeight: 19, marginTop: 8 }}>
+                {t('logSuccess.highVeryHigh')}
+              </Text>
+            )}
           </View>
         )}
 
         <TouchableOpacity
           onPress={() => router.replace('/(tabs)/home')}
-          style={{ marginTop: 40, width: '100%', paddingVertical: 16, backgroundColor: colors.green, borderRadius: 9999, alignItems: 'center', ...shadows.md }}
+          style={{ marginTop: 32, width: '100%', paddingVertical: 16, backgroundColor: colors.green, borderRadius: 9999, alignItems: 'center', ...shadows.md }}
         >
           <Text style={{ fontSize: 16, fontWeight: '700', color: colors.white }}>{t('logSuccess.backHome')}</Text>
         </TouchableOpacity>

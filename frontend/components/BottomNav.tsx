@@ -1,14 +1,16 @@
-import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Circle, Line, Polyline } from 'react-native-svg';
+import { BlurView } from 'expo-blur';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../constants/theme';
 
 type Tab = 'home' | 'log' | 'tips' | 'history' | 'profile';
 
 const tabKeys: Tab[] = ['home', 'log', 'tips', 'history', 'profile'];
 
-const iconSize = 24;
+const iconSize = 22;
 const strokeWidth = 1.8;
 
 function HomeIcon({ active }: { active: boolean }) {
@@ -70,74 +72,133 @@ const iconComponents: Record<Tab, typeof HomeIcon> = {
 };
 
 export default function BottomNav({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const compactLabels = (i18n.language || '').startsWith('af');
+
   return (
-    <View style={styles.container}>
-      {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
-        const key = route.name as Tab;
-        const isActive = state.index === index;
-        const Icon = iconComponents[key];
-        const label = tabKeys.includes(key) ? t(`tabs.${key}`) : '';
+    <View pointerEvents="box-none" style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View style={styles.shell}>
+        <BlurView
+          intensity={65}
+          tint="light"
+          blurMethod={Platform.OS === 'android' ? 'dimezisBlurViewSdk31Plus' : 'none'}
+          style={StyleSheet.absoluteFill}
+        />
+        <View pointerEvents="none" style={styles.tint} />
+        <View style={styles.row}>
+          {state.routes.map((route, index) => {
+            const { options } = descriptors[route.key];
+            const key = route.name as Tab;
+            const isActive = state.index === index;
+            const Icon = iconComponents[key];
+            const label = tabKeys.includes(key) ? t(`tabs.${key}`) : '';
 
-        const onPress = () => {
-          const event = emitter.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isActive && !event.defaultPrevented) {
-            navigateToTab(route.key);
-          }
-        };
+            const onPress = () => {
+              const event = emitter.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!isActive && !event.defaultPrevented) {
+                navigateToTab(route.key);
+              }
+            };
 
-        return (
-          <TouchableOpacity key={route.key} style={[styles.item, !isActive && styles.itemInactive]} onPress={onPress} activeOpacity={0.7} accessibilityRole="button" accessibilityState={isActive ? { selected: true } : {}}>
-            <Icon active={isActive} />
-            {isActive ? (
-              <View style={styles.dot} />
-            ) : (
-              label ? <Text style={styles.label}>{label}</Text> : null
-            )}
-          </TouchableOpacity>
-        );
-      })}
+            return (
+              <TouchableOpacity
+                key={route.key}
+                style={[styles.item, isActive && styles.itemActive]}
+                onPress={onPress}
+                activeOpacity={0.75}
+                accessibilityRole="button"
+                accessibilityLabel={options.tabBarAccessibilityLabel || label}
+                accessibilityState={isActive ? { selected: true } : {}}
+              >
+                <Icon active={isActive} />
+                {label ? (
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.7}
+                    allowFontScaling={false}
+                    style={[styles.label, compactLabels && styles.labelCompact, isActive && styles.labelActive]}
+                  >
+                    {label}
+                  </Text>
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
     position: 'absolute',
-    bottom: 0,
     left: 0,
     right: 0,
-    flexDirection: 'row',
-    backgroundColor: colors.white,
-    borderTopWidth: 1,
-    borderTopColor: colors.bg2,
-    paddingTop: 12,
-    paddingBottom: 28,
-    paddingHorizontal: 8,
+    bottom: 0,
+    alignItems: 'center',
+    paddingHorizontal: 24,
     zIndex: 50,
+  },
+  shell: {
+    width: '100%',
+    maxWidth: 440,
+    borderRadius: 32,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.72)',
+    backgroundColor: 'rgba(255, 255, 255, 0.65)',
+    shadowColor: colors.shadow,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    elevation: 14,
+  },
+  tint: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: 'rgba(255,255,255,0.28)',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 8,
   },
   item: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 3,
+    paddingVertical: 8,
+    paddingHorizontal: 2,
+    borderRadius: 24,
   },
-  itemInactive: {
-    opacity: 0.45,
-  },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.green,
+  itemActive: {
+    backgroundColor: 'rgba(11,77,59,0.10)',
   },
   label: {
+    width: '100%',
+    textAlign: 'center',
     fontSize: 10,
+    lineHeight: 13,
     fontWeight: '700',
+    color: colors.t3,
+  },
+  labelCompact: {
+    fontSize: 9,
+    letterSpacing: -0.2,
+  },
+  labelActive: {
     color: colors.green,
   },
 });

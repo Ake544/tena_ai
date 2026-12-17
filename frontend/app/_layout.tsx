@@ -21,7 +21,7 @@ export default function RootLayout() {
   const ref = React.useRef<any>(null);
 
   useEffect(() => {
-    setNavigationRef(ref);
+    setNavigationRef({ navigate: (uri: string) => ref.current?.navigate(uri) });
     if (analytics) {
       analytics().logEvent('app_open').catch(() => {});
     }

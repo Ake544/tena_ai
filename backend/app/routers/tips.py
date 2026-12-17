@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from app.core.database import get_db
 from app.models.patient import Patient
 from app.models.tip import Tip
@@ -21,7 +22,12 @@ def get_today_tips(current_patient: Patient = Depends(get_current_patient), db: 
     cached = r.get(cache_key)
     if not cached:
         generate_tip(current_patient, db)
-    today_start = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    try:
+        tz = ZoneInfo(current_patient.timezone or "Africa/Addis_Ababa")
+    except Exception:
+        tz = ZoneInfo("Africa/Addis_Ababa")
+    now_local = datetime.now(tz)
+    today_start = now_local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
     today_tips = db.query(Tip).filter(
         Tip.patient_id == current_patient.id,
         Tip.date >= today_start,

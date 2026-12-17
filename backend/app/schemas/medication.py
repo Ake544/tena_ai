@@ -20,6 +20,10 @@ class MedicationUpdate(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=500)
 
 
+class MedicationActionTime(BaseModel):
+    time: Optional[str] = None
+
+
 class MedicationResponse(BaseModel):
     id: uuid.UUID
     name: str

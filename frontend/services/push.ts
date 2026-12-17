@@ -31,6 +31,8 @@ function handleNotificationResponse(data: { screen?: string; [key: string]: unkn
     navigationRef.navigate('/(tabs)/medications');
   } else if (screen === 'appointments') {
     navigationRef.navigate('/(tabs)/appointments');
+  } else if (screen === 'tips') {
+    navigationRef.navigate('/(tabs)/tips');
   } else if (screen) {
     navigationRef.navigate(`/${screen}`);
   }
@@ -146,6 +148,16 @@ export const pushService = {
       console.log('Push token sent to backend');
     } catch (err) {
       console.log('Failed to send push token:', err);
+    }
+  },
+
+  async unregister(): Promise<void> {
+    try {
+      const deviceId = await SecureStore.getItemAsync(DEVICE_ID_KEY);
+      await api.post('/patient/push-token/deactivate', { device_id: deviceId || null });
+      console.log('Push token deactivated');
+    } catch (err) {
+      console.log('Failed to deactivate push token:', err);
     }
   },
 };

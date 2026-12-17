@@ -7,7 +7,9 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
+import { classifyGlucose } from '../../constants/glucoseTargets';
 import Spinner from '../../components/Spinner';
+import { HomeSkeleton } from '../../components/Skeletons';
 import { patientService, PatientProfile, GlucoseStats, GlucoseTodaySlot } from '../../services/patient';
 import { syncService } from '../../services/sync';
 import { dbService } from '../../services/db';
@@ -170,10 +172,11 @@ export default function HomeScreen() {
     return `${Math.min(Math.max(pct, 10), 95)}%`;
   };
 
-  const barColor = (val: number | null) => {
+  const barColor = (val: number | null, readingType?: string) => {
     if (val === null) return colors.bg2;
-    if (val > 180) return colors.red;
-    if (val < 70) return '#D94F3D';
+    const { status } = classifyGlucose(val, readingType);
+    if (status === 'high') return colors.red;
+    if (status === 'low') return '#D94F3D';
     return colors.green;
   };
 
@@ -181,11 +184,9 @@ export default function HomeScreen() {
   const dayNames = [t('home.sunday'), t('home.monday'), t('home.tuesday'), t('home.wednesday'), t('home.thursday'), t('home.friday'), t('home.saturday')];
   const dateStr = t('home.trackingDate', { day: dayNames[today.getDay()], date: today.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) });
 
-  return loading ? (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
-      <Spinner />
-    </View>
-  ) : (
+  if (loading) return <HomeSkeleton />;
+
+  return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ backgroundColor: colors.green, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 20, flexShrink: 0 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
@@ -220,7 +221,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 16, paddingBottom: 96 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 16, paddingBottom: 126 }}>
         {stats && stats.today_high_count >= 2 && (
           <TouchableOpacity style={{ marginHorizontal: 16, marginBottom: 16, backgroundColor: colors.redLight, borderRadius: 20, padding: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(217,79,61,0.15)' }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -256,7 +257,7 @@ export default function HomeScreen() {
             {todaySlots.map((slot, i) => (
               <View key={i} style={{ flex: 1, alignItems: 'center' }}>
                 <Text style={{ fontSize: 9, fontWeight: '600', color: 'rgba(0,0,0,0.35)', marginBottom: 3, fontVariant: ['tabular-nums'] }}>{slot.value ?? ''}</Text>
-                <View style={{ width: '100%', backgroundColor: barColor(slot.value), borderRadius: 4, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, height: maxBarHeight(slot.value) }} />
+                <View style={{ width: '100%', backgroundColor: barColor(slot.value, slot.reading_type), borderRadius: 4, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, height: maxBarHeight(slot.value) }} />
               </View>
             ))}
           </View>
@@ -382,11 +383,8 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <TouchableOpacity onPress={() => { setChatVisible(true); }} style={{ position: 'absolute', right: 24, bottom: 88, width: 48, height: 48, borderRadius: 24, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', ...shadows.gold }}>
+      <TouchableOpacity onPress={() => { setChatVisible(true); }} style={{ position: 'absolute', right: 24, bottom: 112, width: 48, height: 48, borderRadius: 24, backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', ...shadows.gold }}>
         <Feather name="message-circle" size={22} color={colors.white} />
-      </TouchableOpacity>
-      <TouchableOpacity onPress={() => router.push('/(tabs)/log')} style={{ position: 'absolute', right: 24, bottom: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: colors.gold, alignItems: 'center', justifyContent: 'center', ...shadows.gold }}>
-        <Text style={{ fontSize: 28, color: colors.t1, fontWeight: '200', lineHeight: 30 }}>+</Text>
       </TouchableOpacity>
 
       <Modal visible={chatVisible} animationType="slide">

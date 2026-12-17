@@ -11,7 +11,8 @@ from app.models.alert import Alert
 from app.models.tip import Tip
 from app.models.chat import ChatMessage
 from app.models.pending_notification import PendingNotification
-from app.schemas.patient import PatientUpdate, PatientResponse, PushTokenUpdate
+from app.schemas.patient import PatientUpdate, PatientResponse, PushTokenUpdate, PushTokenDeactivate
+from app.core.scheduler import schedule_tip
 from fastapi import Header
 
 router = APIRouter(prefix="/patient", tags=["patient"])
@@ -38,10 +39,13 @@ def get_profile(current_patient: Patient = Depends(get_current_patient)):
 @router.put("/profile", response_model=PatientResponse)
 def update_profile(payload: PatientUpdate, current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
     update_data = payload.model_dump(exclude_unset=True)
+    old_timezone = current_patient.timezone
     for field, value in update_data.items():
         setattr(current_patient, field, value)
     db.commit()
     db.refresh(current_patient)
+    if "timezone" in update_data and current_patient.timezone != old_timezone:
+        schedule_tip(current_patient)
     return current_patient
 
 
@@ -57,6 +61,16 @@ def update_push_token(payload: PushTokenUpdate, current_patient: Patient = Depen
     )
     db.add(device)
     current_patient.push_token = payload.push_token
+    db.commit()
+    return {"status": "ok"}
+
+
+@router.post("/push-token/deactivate")
+def deactivate_push_token(payload: PushTokenDeactivate | None = None, current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
+    query = db.query(Device).filter(Device.patient_id == current_patient.id)
+    if payload and payload.device_id:
+        query = query.filter(Device.device_id == payload.device_id)
+    query.update({"is_active": False}, synchronize_session=False)
     db.commit()
     return {"status": "ok"}
 

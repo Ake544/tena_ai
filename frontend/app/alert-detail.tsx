@@ -5,7 +5,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows } from '../constants/theme';
-import Spinner from '../components/Spinner';
+import { AlertDetailSkeleton } from '../components/Skeletons';
 import { alertService } from '../services/alerts';
 
 const SEVERITY_CONFIG: Record<string, { bg: string; border: string; icon: string; text: string; labelKey: string }> = {
@@ -39,11 +39,9 @@ export default function AlertDetailScreen() {
     }
   }, [id, alertsQ.isSuccess, queryClient]);
 
-  return loading ? (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg }}>
-      <Spinner />
-    </View>
-  ) : (
+  if (loading) return <AlertDetailSkeleton />;
+
+  return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ backgroundColor: colors.green, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 }}>

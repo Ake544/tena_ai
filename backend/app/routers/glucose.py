@@ -18,6 +18,14 @@ router = APIRouter(prefix="/glucose", tags=["glucose"])
 READING_TYPES = ["Fasting", "Post-Breakfast", "Pre-Lunch", "Post-Lunch", "Pre-Dinner", "Bedtime"]
 
 
+def _high_threshold(reading_type: str) -> int:
+    if reading_type in ("Post-Breakfast", "Post-Lunch"):
+        return 180
+    if reading_type == "Bedtime":
+        return 150
+    return 130
+
+
 @router.post("/log", response_model=GlucoseLogResponse)
 def create_glucose_log(payload: GlucoseLogCreate, current_patient: Patient = Depends(get_current_patient), db: Session = Depends(get_db)):
     if payload.value < 20 or payload.value > 600:
@@ -143,7 +151,7 @@ def get_stats(current_patient: Patient = Depends(get_current_patient), db: Sessi
     avg_fasting = round(sum(l.value for l in fasting_logs) / len(fasting_logs), 1) if fasting_logs else None
 
     total_days = len(set(l.timestamp.date() for l in month_logs))
-    high_count = len([l for l in today_logs if l.value > 180])
+    high_count = len([l for l in today_logs if l.value > _high_threshold(l.reading_type)])
 
     return {
         "last_glucose": last_reading.value if last_reading else None,
