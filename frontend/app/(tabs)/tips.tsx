@@ -8,6 +8,8 @@ import Card from '../../components/Card';
 import { colors, typography } from '../../constants/theme';
 import { tipService } from '../../services/tips';
 import { TipsSkeleton } from '../../components/Skeletons';
+import { convertMgdlText } from '../../constants/glucoseUnits';
+import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
 
 const { width } = Dimensions.get('window');
 
@@ -44,6 +46,7 @@ function getCategoryIcon(category: string): string {
 export default function TipsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const {
     data,
     isLoading,
@@ -79,11 +82,11 @@ export default function TipsScreen() {
                   <MaterialCommunityIcons name={icon as any} size={14} color="rgba(255,255,255,0.5)" />
                   <Text style={styles.tipLabel}>{tip.category.charAt(0).toUpperCase() + tip.category.slice(1)}</Text>
                 </View>
-                <Text style={styles.tipTitle}>{tip.title}</Text>
-                <Text style={styles.tipBody}>{tip.body}</Text>
+                <Text style={styles.tipTitle}>{convertMgdlText(tip.title, unit)}</Text>
+                <Text style={styles.tipBody}>{convertMgdlText(tip.body, unit)}</Text>
                 {tip.fact && (
                   <View style={styles.factBox}>
-                    <Text style={styles.factText}>{tip.fact}</Text>
+                    <Text style={styles.factText}>{convertMgdlText(tip.fact, unit)}</Text>
                   </View>
                 )}
               </LinearGradient>
@@ -97,8 +100,8 @@ export default function TipsScreen() {
             {history.slice(0, 5).map((tip) => (
               <Card key={tip.id} style={styles.historyCard}>
                 <Text style={styles.historyCategory}>{tip.category}</Text>
-                <Text style={styles.historyTitle}>{tip.title}</Text>
-                <Text style={styles.historyBody} numberOfLines={2}>{tip.body}</Text>
+                <Text style={styles.historyTitle}>{convertMgdlText(tip.title, unit)}</Text>
+                <Text style={styles.historyBody} numberOfLines={2}>{convertMgdlText(tip.body, unit)}</Text>
               </Card>
             ))}
           </>

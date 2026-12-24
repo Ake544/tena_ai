@@ -11,6 +11,8 @@ import { HistorySkeleton } from '../../components/Skeletons';
 import { historyService } from '../../services/history';
 import { exportService } from '../../services/export';
 import { symptomService } from '../../services/symptom';
+import { convertMgdlText, formatGlucose } from '../../constants/glucoseUnits';
+import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
 
 const SLOT_ORDER = ['Fasting', 'Post-Breakfast', 'Pre-Lunch', 'Post-Lunch', 'Pre-Dinner', 'Post-Dinner', 'Bedtime'];
 
@@ -25,6 +27,7 @@ function slotColor(val: number | null) {
 export default function HistoryScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const [exporting, setExporting] = useState(false);
 
   const summaryQ = useQuery({ queryKey: ['history', 'summary', 30], queryFn: () => historyService.getSummary(30), retry: false });
@@ -39,7 +42,7 @@ export default function HistoryScreen() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      const url = await exportService.generatePdf(90);
+      const url = await exportService.generatePdf(90, unit);
       router.push({ pathname: '/pdf-preview', params: { url } });
     } catch (err) {
       console.log('Export failed', err);
@@ -121,9 +124,9 @@ export default function HistoryScreen() {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {slotEntries.map((slot) => (
                     <View key={slot.name} style={{ width: '30%', minWidth: 90, alignItems: 'center', paddingVertical: 10, backgroundColor: colors.bg2, borderRadius: 12 }}>
-                      <Text style={{ fontSize: 18, fontWeight: '800', color: slotColor(slot.avg), fontVariant: ['tabular-nums'] }}>{slot.avg}</Text>
+                      <Text style={{ fontSize: 18, fontWeight: '800', color: slotColor(slot.avg), fontVariant: ['tabular-nums'] }}>{formatGlucose(slot.avg, unit)}</Text>
                       <Text style={{ fontSize: 9, color: colors.t3, marginTop: 4, textAlign: 'center' }}>{slot.name}</Text>
-                      <Text style={{ fontSize: 8, color: colors.t4 }}>mg/dL</Text>
+                      <Text style={{ fontSize: 8, color: colors.t4 }}>{unit}</Text>
                     </View>
                   ))}
                 </View>
@@ -162,8 +165,8 @@ export default function HistoryScreen() {
                         <Feather name={alert.severity === 'urgent' ? 'alert-triangle' : 'alert-circle'} size={20} color={alert.severity === 'urgent' ? colors.red : colors.amber} />
                       </View>
                       <View style={{ flex: 1 }}>
-                        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.t1 }}>{alert.title}</Text>
-                        <Text style={{ fontSize: 11, color: colors.t3, marginTop: 2 }}>{alert.body}</Text>
+                        <Text style={{ fontSize: 14, fontWeight: '600', color: colors.t1 }}>{convertMgdlText(alert.title, unit)}</Text>
+                        <Text style={{ fontSize: 11, color: colors.t3, marginTop: 2 }}>{convertMgdlText(alert.body, unit)}</Text>
                       </View>
                       <View style={{ paddingVertical: 3, paddingHorizontal: 10, borderRadius: 50, backgroundColor: alert.severity === 'urgent' ? colors.redLight : colors.amberLight }}>
                         <Text style={{ fontSize: 10, fontWeight: '700', color: alert.severity === 'urgent' ? colors.red : colors.amber }}>{alert.severity === 'urgent' ? t('history.urgent') : t('history.warning')}</Text>

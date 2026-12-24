@@ -8,6 +8,16 @@ import { useRouter } from 'expo-router';
 import Button from '../../components/Button';
 import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
 import { classifyGlucose } from '../../constants/glucoseTargets';
+import {
+  clampGlucoseMgdl,
+  formatGlucose,
+  formatGlucoseRange,
+  getValueOptions,
+  glucoseStep,
+  toCanonicalMgdl,
+  toDisplayGlucose,
+} from '../../constants/glucoseUnits';
+import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
 import Spinner from '../../components/Spinner';
 import { LogSkeleton } from '../../components/Skeletons';
 import { patientService } from '../../services/patient';
@@ -41,7 +51,6 @@ const SHORT_SLOT_LABELS: Record<string, string> = {
   Bedtime: 'Bedtime',
 };
 
-const VALUE_OPTIONS = Array.from({ length: 581 }, (_, i) => i + 20);
 const VALUE_ITEM_HEIGHT = 44;
 const VALUE_PICKER_HEIGHT = VALUE_ITEM_HEIGHT * 5;
 
@@ -49,6 +58,7 @@ export default function LogScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { unit, setUnit } = useGlucoseUnit();
   const [value, setValue] = useState(118);
   const [selectedType, setSelectedType] = useState('Pre-Dinner');
   const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomEntry[]>([]);
@@ -225,6 +235,29 @@ export default function LogScreen() {
   const dangerColor = valueStatus === 'low' ? colors.red : valueStatus === 'high' ? '#D97706' : colors.green;
   const dangerBg = valueStatus === 'low' ? colors.redLight : valueStatus === 'high' ? colors.goldLight : colors.greenXlight;
   const dangerBorder = valueStatus === 'low' ? 'rgba(217,79,61,0.25)' : valueStatus === 'high' ? 'rgba(217,119,6,0.25)' : colors.greenLight;
+  const displayValue = formatGlucose(value, unit);
+  const valueOptions = getValueOptions(unit);
+  const pickerIndex = Math.max(0, valueOptions.findIndex(item => Math.abs(item - pickerValue) < 0.001));
+  const pickerCanonical = clampGlucoseMgdl(toCanonicalMgdl(pickerValue, unit));
+  const pickerStatus = classifyGlucose(pickerCanonical, selectedType).status;
+  const pickerDangerColor = pickerStatus === 'low' ? colors.red : pickerStatus === 'high' ? '#D97706' : colors.green;
+  const pickerDangerBg = pickerStatus === 'low' ? colors.redLight : pickerStatus === 'high' ? colors.goldLight : colors.greenXlight;
+  const pickerDangerBorder = pickerStatus === 'low' ? 'rgba(217,79,61,0.25)' : pickerStatus === 'high' ? 'rgba(217,119,6,0.25)' : colors.greenLight;
+
+  const adjustValue = (direction: 1 | -1) => {
+    const nextDisplay = Math.round((toDisplayGlucose(value, unit) + direction * glucoseStep(unit)) * 10) / 10;
+    setValue(clampGlucoseMgdl(toCanonicalMgdl(nextDisplay, unit)));
+  };
+
+  const openValuePicker = () => {
+    setPickerValue(toDisplayGlucose(value, unit));
+    setShowValuePicker(true);
+  };
+
+  const confirmValuePicker = () => {
+    setValue(clampGlucoseMgdl(toCanonicalMgdl(pickerValue, unit)));
+    setShowValuePicker(false);
+  };
 
   if (loading) return <LogSkeleton />;
 
@@ -233,7 +266,7 @@ export default function LogScreen() {
       <View style={{ backgroundColor: colors.green, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 24, flexShrink: 0 }}>
         <View style={{ marginBottom: 20 }}>
           <Text style={{ fontSize: 20, fontWeight: '800', color: colors.white }}>{t('log.title')}</Text>
-          <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · {t('log.allMgdl')}</Text>
+          <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · {t('log.allInUnit', { unit })}</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 5 }}>
           {allReadingTypes.map((type, i) => {
@@ -243,7 +276,7 @@ export default function LogScreen() {
             const color = status === 'high' ? '#f87171' : status === 'low' ? '#fca5a5' : status === 'normal' ? '#6ee7b7' : 'rgba(255,255,255,0.25)';
             return (
               <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' }}>
-                <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val ?? '—'}</Text>
+                <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val != null ? formatGlucose(val, unit) : '—'}</Text>
                 <Text
                   numberOfLines={1}
                   adjustsFontSizeToFit
@@ -281,24 +314,40 @@ export default function LogScreen() {
             })}
           </View>
 
-          <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.t3, marginBottom: 12 }}>{t('log.valueMgdl')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <Text style={{ fontSize: 11, fontWeight: '700', letterSpacing: 0.5, textTransform: 'uppercase', color: colors.t3 }}>{t('log.valueWithUnit', { unit })}</Text>
+            <View style={{ flexDirection: 'row', gap: 2, backgroundColor: colors.bg2, borderRadius: 50, padding: 3 }}>
+              {(['mg/dL', 'mmol/L'] as const).map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  onPress={() => setUnit(option)}
+                  style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 50, backgroundColor: unit === option ? colors.green : 'transparent' }}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: '700', color: unit === option ? colors.white : colors.t3 }}>{option}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 20 }}>
             <TouchableOpacity
               activeOpacity={0.8}
-              onPress={() => { setPickerValue(value); setShowValuePicker(true); }}
+              onPress={openValuePicker}
               style={{ flex: 1, backgroundColor: dangerBg, borderRadius: 20, padding: 20, alignItems: 'center', borderWidth: 2, borderColor: dangerBorder }}
             >
-              <Text style={{ fontSize: 48, fontWeight: '800', color: dangerColor, fontVariant: ['tabular-nums'] }}>{value}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                <Text style={{ fontSize: 48, fontWeight: '800', color: dangerColor, fontVariant: ['tabular-nums'] }}>{displayValue}</Text>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: colors.t3 }}>{unit}</Text>
+              </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 }}>
-                <Text style={{ fontSize: 11, color: colors.t3 }}>{t('log.normalRange')} · {valueTarget.low}–{valueTarget.high} mg/dL</Text>
+                <Text style={{ fontSize: 11, color: colors.t3 }}>{t('log.normalRange')} · {formatGlucoseRange(valueTarget.low, valueTarget.high, unit)} {unit}</Text>
                 <MaterialCommunityIcons name="unfold-more-horizontal" size={14} color={colors.t3} />
               </View>
             </TouchableOpacity>
             <View style={{ gap: 10 }}>
-              <TouchableOpacity onPress={() => setValue((v) => Math.min(600, v + 1))} style={{ width: 48, height: 48, backgroundColor: dangerColor, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...shadows.md }}>
+              <TouchableOpacity onPress={() => adjustValue(1)} style={{ width: 48, height: 48, backgroundColor: dangerColor, borderRadius: 12, alignItems: 'center', justifyContent: 'center', ...shadows.md }}>
                 <Text style={{ fontSize: 24, color: colors.white }}>+</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setValue((v) => Math.max(20, v - 1))} style={{ width: 48, height: 48, backgroundColor: colors.bg2, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
+              <TouchableOpacity onPress={() => adjustValue(-1)} style={{ width: 48, height: 48, backgroundColor: colors.bg2, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ fontSize: 24, color: colors.t2 }}>-</Text>
               </TouchableOpacity>
             </View>
@@ -541,9 +590,9 @@ export default function LogScreen() {
             />
             <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 36, ...shadows.md }}>
               <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
-              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 4 }}>{t('log.valueMgdl')}</Text>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 4 }}>{t('log.valueWithUnit', { unit })}</Text>
               <Text style={{ fontSize: 12, color: colors.t3, textAlign: 'center', marginBottom: 12 }}>
-                {t('log.normalRange')} · {valueTarget.low}–{valueTarget.high} mg/dL
+                {t('log.normalRange')} · {formatGlucoseRange(valueTarget.low, valueTarget.high, unit)} {unit}
               </Text>
               <View style={{ height: VALUE_PICKER_HEIGHT, marginBottom: 16, overflow: 'hidden' }}>
                 <View
@@ -554,9 +603,9 @@ export default function LogScreen() {
                     left: 50,
                     right: 50,
                     height: VALUE_ITEM_HEIGHT,
-                    backgroundColor: 0,
+                    backgroundColor: pickerDangerBg,
                     borderWidth: 2,
-                    borderColor: dangerBorder,
+                    borderColor: pickerDangerBorder,
                     zIndex: 1,
                     borderLeftWidth: 0,
                     borderRightWidth: 0,
@@ -565,10 +614,10 @@ export default function LogScreen() {
                 <ScrollView
                   ref={valueScrollRef}
                   style={{ flex: 1 }}
-                  contentOffset={{ x: 0, y: Math.max(0, pickerValue - 20) * VALUE_ITEM_HEIGHT }}
+                  contentOffset={{ x: 0, y: pickerIndex * VALUE_ITEM_HEIGHT }}
                   onLayout={() => {
                     valueScrollRef.current?.scrollTo({
-                      y: Math.max(0, pickerValue - 20) * VALUE_ITEM_HEIGHT,
+                      y: pickerIndex * VALUE_ITEM_HEIGHT,
                       animated: false,
                     });
                   }}
@@ -582,25 +631,25 @@ export default function LogScreen() {
                   decelerationRate="fast"
                   contentContainerStyle={{ paddingVertical: VALUE_ITEM_HEIGHT * 2 }}
                   onScroll={(e) => {
-                    const index = Math.round(e.nativeEvent.contentOffset.y / VALUE_ITEM_HEIGHT);
-                    const next = Math.min(600, Math.max(20, index + 20));
-                    if (next !== pickerValue) setPickerValue(next);
+                    const index = Math.min(valueOptions.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / VALUE_ITEM_HEIGHT)));
+                    const next = valueOptions[index];
+                    if (next !== undefined && Math.abs(next - pickerValue) > 0.001) setPickerValue(next);
                   }}
                   scrollEventThrottle={16}
                 >
-                  {VALUE_OPTIONS.map((item) => {
-                    const selected = item === pickerValue;
+                  {valueOptions.map((item) => {
+                    const selected = Math.abs(item - pickerValue) < 0.001;
                     return (
                       <View key={item} style={{ height: VALUE_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
                         <Text
                           style={{
                             fontSize: selected ? 26 : 18,
                             fontWeight: selected ? '800' : '600',
-                            color: selected ? dangerColor : colors.t3,
+                            color: selected ? pickerDangerColor : colors.t3,
                             fontVariant: ['tabular-nums'],
                           }}
                         >
-                          {item}
+                          {unit === 'mmol/L' ? item.toFixed(1) : String(item)}
                         </Text>
                       </View>
                     );
@@ -615,8 +664,8 @@ export default function LogScreen() {
                   <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t2 }}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  onPress={() => { setValue(pickerValue); setShowValuePicker(false); }}
-                  style={{ flex: 2, paddingVertical: 14, borderRadius: 9999, backgroundColor: dangerColor, alignItems: 'center' }}
+                  onPress={confirmValuePicker}
+                  style={{ flex: 2, paddingVertical: 14, borderRadius: 9999, backgroundColor: pickerDangerColor, alignItems: 'center' }}
                 >
                   <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
                 </TouchableOpacity>

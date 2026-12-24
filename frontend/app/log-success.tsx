@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, shadows } from '../constants/theme';
 import { classifyGlucose } from '../constants/glucoseTargets';
+import { formatGlucose } from '../constants/glucoseUnits';
+import { useGlucoseUnit } from '../contexts/GlucoseUnitContext';
 import { patientService } from '../services/patient';
 import { syncService } from '../services/sync';
 
 export default function LogSuccessScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const { value, reading_type } = useLocalSearchParams<{ value: string; reading_type: string }>();
   const statsQ = useQuery({ queryKey: ['glucose', 'stats'], queryFn: patientService.getStats, retry: false });
   const streak = statsQ.data?.days_logged ?? 0;
@@ -28,8 +31,10 @@ export default function LogSuccessScreen() {
     return () => back.remove();
   }, []);
 
-  const numValue = parseInt(value || '0', 10);
+  const numValue = parseFloat(value || '0');
   const { status, target } = classifyGlucose(numValue, reading_type);
+  const lowDisplay = formatGlucose(target.low, unit);
+  const highDisplay = formatGlucose(target.high, unit);
   const isNormal = status === 'normal';
   const isLow = status === 'low';
   const readingLabel = reading_type || '';
@@ -65,8 +70,8 @@ export default function LogSuccessScreen() {
         <Text style={{ fontSize: 28, fontWeight: '800', color: colors.t1, textAlign: 'center' }}>{t('logSuccess.title')}</Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, marginTop: 16 }}>
-          <Text style={{ fontSize: 52, fontWeight: '800', color: valueColor, fontVariant: ['tabular-nums'] }}>{value}</Text>
-          <Text style={{ fontSize: 16, color: colors.t3 }}>mg/dL</Text>
+          <Text style={{ fontSize: 52, fontWeight: '800', color: valueColor, fontVariant: ['tabular-nums'] }}>{formatGlucose(numValue, unit)}</Text>
+          <Text style={{ fontSize: 16, color: colors.t3 }}>{unit}</Text>
         </View>
 
         <View style={{ paddingVertical: 6, paddingHorizontal: 16, borderRadius: 50, backgroundColor: colors.bg2, marginTop: 8 }}>
@@ -77,7 +82,7 @@ export default function LogSuccessScreen() {
           <Text style={{ fontSize: 12, fontWeight: '700', color: valueColor }}>{statusLabel}</Text>
         </View>
         <Text style={{ fontSize: 11, color: colors.t3, marginTop: 6, textAlign: 'center' }}>
-          {t('logSuccess.targetSummary', { readingType: readingLabel, low: target.low, high: target.high })}
+          {t('logSuccess.targetSummary', { readingType: readingLabel, low: lowDisplay, high: highDisplay, unit })}
         </Text>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)', ...shadows.sm }}>
@@ -102,9 +107,10 @@ export default function LogSuccessScreen() {
             </View>
             <Text style={{ fontSize: 12.5, color: colors.t2, lineHeight: 19 }}>
               {t(isLow ? 'logSuccess.lowBody' : 'logSuccess.highBody', {
-                low: target.low,
-                high: target.high,
+                low: lowDisplay,
+                high: highDisplay,
                 readingType: targetLabel,
+                unit,
               })}
             </Text>
             {isLow && numValue < 54 && (

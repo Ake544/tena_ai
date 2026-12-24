@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { colors, shadows } from '../constants/theme';
 import { AlertDetailSkeleton } from '../components/Skeletons';
 import { alertService } from '../services/alerts';
+import { convertMgdlText } from '../constants/glucoseUnits';
+import { useGlucoseUnit } from '../contexts/GlucoseUnitContext';
 
 const SEVERITY_CONFIG: Record<string, { bg: string; border: string; icon: string; text: string; labelKey: string }> = {
   urgent: { bg: '#FEE2E2', border: '#FECACA', icon: 'alert-triangle', text: '#991B1B', labelKey: 'alerts.urgent' },
@@ -17,6 +19,7 @@ const SEVERITY_CONFIG: Record<string, { bg: string; border: string; icon: string
 export default function AlertDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const queryClient = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
 
@@ -72,12 +75,12 @@ export default function AlertDetailScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.t1, flex: 1 }}>{alert.title}</Text>
+                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.t1, flex: 1 }}>{convertMgdlText(alert.title, unit)}</Text>
                       <View style={{ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 50, backgroundColor: cfg.bg }}>
                         <Text style={{ fontSize: 10, fontWeight: '700', color: cfg.text }}>{severityLabel}</Text>
                       </View>
                     </View>
-                    <Text style={{ fontSize: 13, color: colors.t2, lineHeight: 20 }}>{alert.body}</Text>
+                    <Text style={{ fontSize: 13, color: colors.t2, lineHeight: 20 }}>{convertMgdlText(alert.body, unit)}</Text>
                   </View>
                 </View>
               </View>

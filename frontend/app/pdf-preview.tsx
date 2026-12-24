@@ -8,12 +8,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors, shadows, borderRadius } from '../constants/theme';
 import { patientService } from '../services/patient';
 import { medicationService } from '../services/medication';
+import { formatGlucose } from '../constants/glucoseUnits';
+import { useGlucoseUnit } from '../contexts/GlucoseUnitContext';
 import Spinner from '../components/Spinner';
 
 export default function PdfPreviewScreen() {
   const { t } = useTranslation();
   const { url } = useLocalSearchParams<{ url: string }>();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const [downloading, setDownloading] = useState(false);
 
   const profileQ = useQuery({ queryKey: ['profile'], queryFn: patientService.getProfile, retry: false });
@@ -96,10 +99,10 @@ try {
 
           {stats && (
             <View style={{ marginBottom: 16 }}>
-              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.t3, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>{t('export.glucoseStats')}</Text>
+              <Text style={{ fontSize: 11, fontWeight: '700', color: colors.t3, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>{t('export.glucoseStats')} ({unit})</Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <View style={{ flex: 1, backgroundColor: colors.greenLight, borderRadius: 12, padding: 12, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18, fontWeight: '800', color: colors.green }}>{stats.avg_fasting ?? '—'}</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '800', color: colors.green }}>{formatGlucose(stats.avg_fasting, unit)}</Text>
                   <Text style={{ fontSize: 10, color: colors.t3, marginTop: 2 }}>{t('export.avgFasting')}</Text>
                 </View>
                 <View style={{ flex: 1, backgroundColor: colors.bg2, borderRadius: 12, padding: 12, alignItems: 'center' }}>
@@ -107,7 +110,7 @@ try {
                   <Text style={{ fontSize: 10, color: colors.t3, marginTop: 2 }}>{t('export.daysLogged')}</Text>
                 </View>
                 <View style={{ flex: 1, backgroundColor: colors.goldLight, borderRadius: 12, padding: 12, alignItems: 'center' }}>
-                  <Text style={{ fontSize: 18, fontWeight: '800', color: colors.gold }}>{stats.last_glucose ?? '—'}</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '800', color: colors.gold }}>{formatGlucose(stats.last_glucose, unit)}</Text>
                   <Text style={{ fontSize: 10, color: colors.t3, marginTop: 2 }}>{t('export.lastReading')}</Text>
                 </View>
               </View>

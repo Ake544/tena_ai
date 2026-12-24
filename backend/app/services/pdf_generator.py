@@ -36,6 +36,15 @@ TEXT_MUTED = HexColor('#7A9E90')
 BLACK = HexColor('#1C2B25')
 BORDERLINE = HexColor('#C47A20')
 
+MGDL_PER_MMOLL = 18.0182
+SUPPORTED_GLUCOSE_UNITS = ("mg/dL", "mmol/L")
+
+
+def format_glucose_value(value: float, unit: str = "mg/dL") -> str:
+    if unit == "mmol/L":
+        return f"{value / MGDL_PER_MMOLL:.1f}"
+    return f"{value:g}"
+
 
 def glucose_color(value: float, reading_type: str) -> HexColor:
     if value is None:
@@ -382,7 +391,9 @@ def build_report_data(patient: Patient, db: Session, days: int = 90) -> Dict[str
     }
 
 
-def generate_pdf(data: Dict[str, Any]) -> bytes:
+def generate_pdf(data: Dict[str, Any], unit: str = "mg/dL") -> bytes:
+    if unit not in SUPPORTED_GLUCOSE_UNITS:
+        unit = "mg/dL"
     patient_info = data.get("patient", {})
     period_label = data.get("period_label", "90-day summary")
     generated_date = data.get("generated_date", datetime.utcnow().strftime("%B %d, %Y"))
@@ -522,7 +533,7 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
             c.roundRect(M_L, y - header_h, CONTENT_W, header_h, 2 * mm, fill=1, stroke=0)
             c.setFillColor(white)
             c.setFont("Helvetica-Bold", 8)
-            headers = ["Reading Type", "Average", "Target (mg/dL)", "Status"]
+            headers = ["Reading Type", "Average", f"Target ({unit})", "Status"]
             for i, h in enumerate(headers):
                 c.drawString(col_x[i] + 3 * mm, y - header_h + 2.5 * mm, h)
             y -= header_h
@@ -555,14 +566,11 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
                     else:
                         val_color = RED; status = "High"; pill_bg = RED_LIGHT; pill_text = RED
                     c.setFillColor(val_color)
-                    c.setFont("Helvetica-Bold", 11)
-                    c.drawCentredString(col_x[1] + col_w[1] / 2, y - row_h + 2.5 * mm, f"{val}")
-                    c.setFillColor(TEXT_MUTED)
-                    c.setFont("Helvetica", 7)
-                    c.drawCentredString(col_x[1] + col_w[1] / 2 + 15 * mm, y - row_h + 2.5 * mm, "mg/dL")
+                    c.setFont("Helvetica-Bold", 10)
+                    c.drawCentredString(col_x[1] + col_w[1] / 2, y - row_h + 2.5 * mm, f"{format_glucose_value(val, unit)} {unit}")
                     c.setFillColor(white)
                     c.setFont("Helvetica", 7)
-                    c.drawCentredString(col_x[2] + col_w[2] / 2, y - row_h + 2.5 * mm, str(target))
+                    c.drawCentredString(col_x[2] + col_w[2] / 2, y - row_h + 2.5 * mm, format_glucose_value(target, unit))
                     pill_x = col_x[3] + (col_w[3] - 18 * mm) / 2
                     c.setFillColor(pill_bg)
                     c.roundRect(pill_x, y - row_h + 2 * mm, 18 * mm, 5 * mm, 2 * mm, fill=1, stroke=0)
@@ -574,7 +582,7 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
                     c.setFont("Helvetica", 11)
                     c.drawCentredString(col_x[1] + col_w[1] / 2, y - row_h + 2.5 * mm, "\u2014")
                     c.setFillColor(white)
-                    c.drawCentredString(col_x[2] + col_w[2] / 2, y - row_h + 2.5 * mm, str(target))
+                    c.drawCentredString(col_x[2] + col_w[2] / 2, y - row_h + 2.5 * mm, format_glucose_value(target, unit))
                     c.drawCentredString(col_x[3] + col_w[3] / 2, y - row_h + 2.5 * mm, "\u2014")
                 y -= row_h
             c.setStrokeColor(GRAY_BORDER)
@@ -587,12 +595,14 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
             check_space(60)
             c.setFillColor(TEXT_MUTED)
             c.setFont("Helvetica", 7.5)
-            c.drawRightString(W - M_R, y, "All values in mg/dL")
+            c.drawRightString(W - M_R, y, f"All values in {unit}")
             legend_y = y - 6 * mm
             c.setFont("Helvetica", 7)
+            normal_low = format_glucose_value(80, unit)
+            normal_high = format_glucose_value(130, unit)
             items = [
-                (GREEN_MED, "Normal (80\u2013130)"), (BORDERLINE, "Borderline"),
-                (AMBER, "Low (<80)"), (RED, "High (>180)"),
+                (GREEN_MED, f"Normal ({normal_low}\u2013{normal_high})"), (BORDERLINE, "Borderline"),
+                (AMBER, f"Low (<{normal_low})"), (RED, f"High (>{format_glucose_value(180, unit)})"),
             ]
             lx = M_L
             for col, txt in items:
@@ -657,7 +667,7 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
                     else:
                         c.setFillColor(TEXT_MUTED)
                         c.setFont("Helvetica", 8.5)
-                    c.drawCentredString(col_x[i + 1] + col_w[i + 1] / 2, y - row_h + 1.5 * mm, str(val) if val is not None else "")
+                    c.drawCentredString(col_x[i + 1] + col_w[i + 1] / 2, y - row_h + 1.5 * mm, format_glucose_value(val, unit) if val is not None else "")
                 y -= row_h
             draw_outer_border(table_top, y)
             y -= 10 * mm
@@ -767,11 +777,15 @@ def generate_pdf(data: Dict[str, Any]) -> bytes:
             meds_str = ", ".join([m['name'] for m in medications]) if medications else "None"
             lines = []
             if fasting_avg is not None:
-                if fasting_avg < 130: lines.append(f"Fasting average ({fasting_avg} mg/dL) is within target range (<130 mg/dL).")
-                else: lines.append(f"Fasting average ({fasting_avg} mg/dL) exceeds target (130 mg/dL). Consider medication adjustment.")
+                fasting_display = format_glucose_value(fasting_avg, unit)
+                target_130 = format_glucose_value(130, unit)
+                if fasting_avg < 130: lines.append(f"Fasting average ({fasting_display} {unit}) is within target range (<{target_130} {unit}).")
+                else: lines.append(f"Fasting average ({fasting_display} {unit}) exceeds target ({target_130} {unit}). Consider medication adjustment.")
             if post_b_avg is not None:
-                if post_b_avg < 180: lines.append(f"Post-breakfast average ({post_b_avg} mg/dL) is within target (<180 mg/dL).")
-                else: lines.append(f"Post-breakfast average ({post_b_avg} mg/dL) exceeds target (180 mg/dL). Review carbohydrate intake.")
+                post_b_display = format_glucose_value(post_b_avg, unit)
+                target_180 = format_glucose_value(180, unit)
+                if post_b_avg < 180: lines.append(f"Post-breakfast average ({post_b_display} {unit}) is within target (<{target_180} {unit}).")
+                else: lines.append(f"Post-breakfast average ({post_b_display} {unit}) exceeds target ({target_180} {unit}). Review carbohydrate intake.")
             lines.append(f"Current medications: {meds_str}.")
             lines.append("Recommendation: Maintain consistent meal timing and glucose monitoring. Follow up with provider for HbA1c review.")
             c.setFillColor(BLACK)

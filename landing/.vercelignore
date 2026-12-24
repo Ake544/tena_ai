@@ -1,0 +1,21 @@
+# Build artifacts
+*.apk
+*.aab
+
+# Large binary assets (host on GitHub Releases instead)
+**/*.apk
+**/*.aab
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/

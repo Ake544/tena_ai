@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
 import { classifyGlucose } from '../../constants/glucoseTargets';
+import { convertMgdlText, formatGlucose } from '../../constants/glucoseUnits';
+import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
 import Spinner from '../../components/Spinner';
 import { HomeSkeleton } from '../../components/Skeletons';
 import { patientService, PatientProfile, GlucoseStats, GlucoseTodaySlot } from '../../services/patient';
@@ -31,6 +33,7 @@ type HomeCache = {
 export default function HomeScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const { unit } = useGlucoseUnit();
   const [chatVisible, setChatVisible] = useState(false);
   const [chatMessages, setChatMessages] = useState<{ role: string; content: string }[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -204,7 +207,10 @@ export default function HomeScreen() {
         </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, padding: 12, alignItems: 'center' }}>
-            <Text style={{ fontSize: 20, fontWeight: '800', color: colors.white, fontVariant: ['tabular-nums'] }}>{stats?.last_glucose ?? '—'}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 }}>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.white, fontVariant: ['tabular-nums'] }}>{formatGlucose(stats?.last_glucose, unit)}</Text>
+              <Text style={{ fontSize: 9, fontWeight: '600', color: 'rgba(255,255,255,0.55)' }}>{unit}</Text>
+            </View>
             <Text style={{ fontSize: 10, color: 'rgba(255,255,255,0.55)', marginTop: 2 }}>{t('home.lastGlucose')}</Text>
           </View>
           <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 16, padding: 12, alignItems: 'center' }}>
@@ -244,7 +250,7 @@ export default function HomeScreen() {
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <View>
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t1 }}>{t('home.todaysReadings')}</Text>
-              <Text style={{ fontSize: 12, color: colors.t3, marginTop: 2 }}>{t('home.mgdl')}</Text>
+              <Text style={{ fontSize: 12, color: colors.t3, marginTop: 2 }}>{unit}</Text>
             </View>
             {stats && stats.today_high_count > 0 && (
               <View style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 50, backgroundColor: colors.redLight }}>
@@ -255,7 +261,7 @@ export default function HomeScreen() {
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 100 }}>
             {todaySlots.map((slot, i) => (
               <View key={i} style={{ flex: 1, alignItems: 'center' }}>
-                <Text style={{ fontSize: 9, fontWeight: '600', color: 'rgba(0,0,0,0.35)', marginBottom: 3, fontVariant: ['tabular-nums'] }}>{slot.value ?? ''}</Text>
+                <Text style={{ fontSize: 9, fontWeight: '600', color: 'rgba(0,0,0,0.35)', marginBottom: 3, fontVariant: ['tabular-nums'] }}>{slot.value != null ? formatGlucose(slot.value, unit) : ''}</Text>
                 <View style={{ width: '100%', backgroundColor: barColor(slot.value, slot.reading_type), borderRadius: 4, borderBottomLeftRadius: 0, borderBottomRightRadius: 0, height: maxBarHeight(slot.value) }} />
               </View>
             ))}
@@ -276,7 +282,7 @@ export default function HomeScreen() {
               <Feather name={unreadAlerts.some(a => a.severity === 'urgent') ? 'alert-triangle' : 'alert-circle'} size={20} color={unreadAlerts.some(a => a.severity === 'urgent') ? '#DC2626' : '#D97706'} />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: unreadAlerts.some(a => a.severity === 'urgent') ? '#991B1B' : '#92400E' }}>{t('home.unreadAlerts', { count: unreadAlerts.length })}</Text>
-                <Text style={{ fontSize: 11, color: unreadAlerts.some(a => a.severity === 'urgent') ? '#991B1B' : '#92400E', marginTop: 1 }}>{unreadAlerts[0].title}</Text>
+                <Text style={{ fontSize: 11, color: unreadAlerts.some(a => a.severity === 'urgent') ? '#991B1B' : '#92400E', marginTop: 1 }}>{convertMgdlText(unreadAlerts[0].title, unit)}</Text>
               </View>
               <Text style={{ fontSize: 18, color: unreadAlerts.some(a => a.severity === 'urgent') ? '#991B1B' : '#92400E' }}>›</Text>
             </View>
@@ -297,11 +303,11 @@ export default function HomeScreen() {
                 <MaterialCommunityIcons name="pill" size={14} color="rgba(255,255,255,0.55)" />
                 <Text style={{ fontSize: 10, fontWeight: '700', letterSpacing: 0.6, textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>{tips[0].category}</Text>
               </View>
-              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white, marginBottom: 8 }}>{tips[0].title}</Text>
-              <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 20, marginBottom: 12 }}>{tips[0].body}</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white, marginBottom: 8 }}>{convertMgdlText(tips[0].title, unit)}</Text>
+              <Text style={{ fontSize: 13, color: 'rgba(255,255,255,0.85)', lineHeight: 20, marginBottom: 12 }}>{convertMgdlText(tips[0].body, unit)}</Text>
               {tips[0].fact && (
                 <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 12, padding: 12 }}>
-                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)', lineHeight: 16 }}>{tips[0].fact}</Text>
+                  <Text style={{ fontSize: 11, color: 'rgba(255,255,255,0.8)', lineHeight: 16 }}>{convertMgdlText(tips[0].fact, unit)}</Text>
                 </View>
               )}
               <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -418,7 +424,7 @@ export default function HomeScreen() {
                     <Feather name={msg.role === 'user' ? 'user' : 'message-circle'} size={14} color={msg.role === 'user' ? '#9A6200' : colors.green} />
                   </View>
                   <View style={{ maxWidth: '75%', backgroundColor: msg.role === 'user' ? colors.green : colors.surface, borderRadius: 16, borderBottomRightRadius: msg.role === 'user' ? 4 : 16, borderBottomLeftRadius: msg.role === 'user' ? 16 : 4, padding: 12, ...(msg.role === 'assistant' ? shadows.sm : {}) }}>
-                    <Text style={{ fontSize: 14, color: msg.role === 'user' ? colors.white : colors.t1, lineHeight: 22 }}>{msg.content}</Text>
+                    <Text style={{ fontSize: 14, color: msg.role === 'user' ? colors.white : colors.t1, lineHeight: 22 }}>{msg.role === 'assistant' ? convertMgdlText(msg.content, unit) : msg.content}</Text>
                   </View>
                 </View>
               ))
