@@ -63,6 +63,7 @@ backend/seed_ayele.py
 
 # Docs / notes
 frontend/new.md
+CI_CD.md
 
 # Deployment artifacts
 certbot/

@@ -5,6 +5,7 @@ import {
   formatGlucoseRange,
   getValueOptions,
   glucoseStep,
+  parseGlucoseInput,
   toCanonicalMgdl,
   toDisplayGlucose,
 } from '../../constants/glucoseUnits';
@@ -49,6 +50,23 @@ describe('glucose unit conversions', () => {
     expect(mmol[mmol.length - 1]).toBe(33.3);
     expect(mmol).toContain(6.5);
     expect(mmol).toContain(7);
+  });
+
+  it('parses manual glucose input in the selected unit', () => {
+    expect(parseGlucoseInput(' 118 ', 'mg/dL')).toBe(118);
+    expect(parseGlucoseInput('6,5', 'mmol/L')).toBe(117);
+    expect(parseGlucoseInput('33.3', 'mmol/L')).toBe(600);
+    expect(parseGlucoseInput('20', 'mg/dL')).toBe(20);
+    expect(parseGlucoseInput('600', 'mg/dL')).toBe(600);
+  });
+
+  it('rejects invalid or out-of-range manual glucose input', () => {
+    expect(parseGlucoseInput('', 'mg/dL')).toBeNull();
+    expect(parseGlucoseInput('abc', 'mg/dL')).toBeNull();
+    expect(parseGlucoseInput('19', 'mg/dL')).toBeNull();
+    expect(parseGlucoseInput('601', 'mg/dL')).toBeNull();
+    expect(parseGlucoseInput('1.0', 'mmol/L')).toBeNull();
+    expect(parseGlucoseInput('33.4', 'mmol/L')).toBeNull();
   });
 
   it('converts mg/dL values in generated alert and tip text', () => {

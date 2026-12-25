@@ -23,6 +23,14 @@ export function clampGlucoseMgdl(valueMgdl: number): number {
   return Math.min(MAX_GLUCOSE_MGDL, Math.max(MIN_GLUCOSE_MGDL, valueMgdl));
 }
 
+export function parseGlucoseInput(text: string, unit: GlucoseUnit): number | null {
+  const normalized = text.trim().replace(',', '.');
+  if (!/^\d+(?:\.\d+)?$/.test(normalized)) return null;
+  const canonical = toCanonicalMgdl(Number(normalized), unit);
+  if (canonical < MIN_GLUCOSE_MGDL || canonical > MAX_GLUCOSE_MGDL) return null;
+  return canonical;
+}
+
 export function formatGlucose(valueMgdl: number | null | undefined, unit: GlucoseUnit): string {
   if (valueMgdl == null || Number.isNaN(Number(valueMgdl))) return '—';
   const display = toDisplayGlucose(Number(valueMgdl), unit);

@@ -134,18 +134,18 @@ class TestRefreshToken:
     def test_refresh_success(self, client, verified_user):
         from app.core.security import create_refresh_token
         token = create_refresh_token(data={"sub": str(verified_user.id)})
-        response = client.post(f"/auth/refresh?refresh_token={token}")
+        response = client.post("/auth/refresh", json={"refresh_token": token})
         assert response.status_code == 200
         assert "access_token" in response.json()
 
     def test_refresh_invalid_token(self, client):
-        response = client.post("/auth/refresh?refresh_token=invalid.token.here")
+        response = client.post("/auth/refresh", json={"refresh_token": "invalid.token.here"})
         assert response.status_code == 401
 
     def test_refresh_access_token_rejected(self, client, verified_user):
         from app.core.security import create_access_token
         token = create_access_token(data={"sub": str(verified_user.id)})
-        response = client.post(f"/auth/refresh?refresh_token={token}")
+        response = client.post("/auth/refresh", json={"refresh_token": token})
         assert response.status_code == 401
 
 

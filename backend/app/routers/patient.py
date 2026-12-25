@@ -7,6 +7,7 @@ from app.models.device import Device
 from app.models.glucose import GlucoseLog
 from app.models.medication import Medication, Appointment
 from app.models.symptom import SymptomLog
+from app.models.vital import VitalSign
 from app.models.alert import Alert
 from app.models.tip import Tip
 from app.models.chat import ChatMessage
@@ -82,6 +83,7 @@ def delete_account(current_patient: Patient = Depends(get_current_patient), db: 
     db.query(Medication).filter(Medication.patient_id == patient_id).delete()
     db.query(Appointment).filter(Appointment.patient_id == patient_id).delete()
     db.query(SymptomLog).filter(SymptomLog.patient_id == patient_id).delete()
+    db.query(VitalSign).filter(VitalSign.patient_id == patient_id).delete()
     db.query(Device).filter(Device.patient_id == patient_id).delete()
     db.query(PendingNotification).filter(PendingNotification.patient_id == patient_id).delete()
     db.query(ChatMessage).filter(ChatMessage.patient_id == patient_id).delete()

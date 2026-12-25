@@ -1,6 +1,7 @@
 import * as Network from 'expo-network';
 import { dbService } from './db';
 import { patientService } from './patient';
+import { vitalService } from './vital';
 
 export const syncService = {
   async isOnline(): Promise<boolean> {
@@ -23,11 +24,12 @@ export const syncService = {
     const online = await this.isOnline();
     if (!online) return { synced: 0, failed: 0 };
 
-    const pending = await dbService.getPendingLogs();
+    const pendingLogs = await dbService.getPendingLogs();
+    const pendingVitals = await dbService.getPendingVitals();
     let synced = 0;
     let failed = 0;
 
-    for (const log of pending) {
+    for (const log of pendingLogs) {
       try {
         await patientService.logReading({
           value: log.value,
@@ -42,8 +44,27 @@ export const syncService = {
       }
     }
 
-    if (pending.length > 0 && failed === 0) {
+    for (const vital of pendingVitals) {
+      try {
+        await vitalService.log({
+          measured_at: vital.measured_at,
+          systolic: vital.systolic,
+          diastolic: vital.diastolic,
+          heart_rate: vital.heart_rate,
+          temperature_c: vital.temperature_c,
+          respiratory_rate: vital.respiratory_rate,
+          spo2: vital.spo2,
+        });
+        if (vital.id) await dbService.markVitalSynced(vital.id);
+        synced++;
+      } catch {
+        failed++;
+      }
+    }
+
+    if (failed === 0 && (pendingLogs.length > 0 || pendingVitals.length > 0)) {
       await dbService.clearSynced();
+      await dbService.clearSyncedVitals();
     }
 
     return { synced, failed };

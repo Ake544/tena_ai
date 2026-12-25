@@ -62,6 +62,17 @@ describe('storageService', () => {
     });
   });
 
+  describe('getTemperatureUnit / setTemperatureUnit', () => {
+    it('returns "°C" by default', async () => {
+      expect(await storageService.getTemperatureUnit()).toBe('°C');
+    });
+
+    it('returns stored temperature unit', async () => {
+      await storageService.setTemperatureUnit('°F');
+      expect(await storageService.getTemperatureUnit()).toBe('°F');
+    });
+  });
+
   describe('getNotificationsEnabled / setNotificationsEnabled', () => {
     it('returns false by default', async () => {
       expect(await storageService.getNotificationsEnabled()).toBe(false);

@@ -1,20 +1,10 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import Constants from 'expo-constants';
-import { Platform } from 'react-native';
+
+const PRODUCTION_API_URL = 'https://api.tenachinai.site';
 
 function getBaseUrl(): string {
-  if (process.env.EXPO_PUBLIC_API_URL) {
-    return process.env.EXPO_PUBLIC_API_URL;
-  }
-  if (Platform.OS === 'android') {
-    return 'http://10.0.2.2:8000';
-  }
-  if (Constants.debuggerHost) {
-    const host = Constants.debuggerHost.split(':')[0];
-    return `http://${host}:8000`;
-  }
-  return 'http://localhost:8000';
+  return process.env.EXPO_PUBLIC_API_URL || PRODUCTION_API_URL;
 }
 
 const api = axios.create({

@@ -144,6 +144,10 @@ npx jest
 |---|---|
 | `EXPO_PUBLIC_API_URL` | Backend API URL (e.g., `https://api.tenachinai.site`) |
 
+## CI/CD
+
+Every pull request and push to `main` runs backend, frontend, and landing checks. Pushes to `main` also automatically deploy the areas that changed: the Docker backend to the VPS and the landing site to Vercel. Mobile builds are handled separately from this pipeline.
+
 ## License
 
 This project is proprietary. All rights reserved.

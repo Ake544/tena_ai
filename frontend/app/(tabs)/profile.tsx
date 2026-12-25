@@ -10,7 +10,9 @@ import { authService } from '../../services/auth';
 import { patientService } from '../../services/patient';
 import { storageService } from '../../services/storage';
 import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
+import { useTemperatureUnit } from '../../contexts/TemperatureUnitContext';
 import type { GlucoseUnit } from '../../constants/glucoseUnits';
+import type { TemperatureUnit } from '../../constants/vitals';
 import { pushService } from '../../services/push';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../locales/i18n';
@@ -53,6 +55,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { unit, setUnit } = useGlucoseUnit();
+  const { tempUnit, setTempUnit } = useTemperatureUnit();
   const [showEdit, setShowEdit] = useState<'medical' | 'exercise' | 'diet' | null>(null);
   const [editForm, setEditForm] = useState<Record<string, any>>({});
   const [saving, setSaving] = useState(false);
@@ -62,6 +65,7 @@ export default function ProfileScreen() {
   const [showLanguagePicker, setShowLanguagePicker] = useState(false);
   const [showTimezonePicker, setShowTimezonePicker] = useState(false);
   const [showUnitPicker, setShowUnitPicker] = useState(false);
+  const [showTempPicker, setShowTempPicker] = useState(false);
 
   useEffect(() => {
     storageService.getNotificationsEnabled().then(setNotificationsEnabled).catch(() => {});
@@ -191,6 +195,11 @@ export default function ProfileScreen() {
   const handleUnitChange = async (nextUnit: GlucoseUnit) => {
     await setUnit(nextUnit);
     setShowUnitPicker(false);
+  };
+
+  const handleTempUnitChange = async (nextUnit: TemperatureUnit) => {
+    await setTempUnit(nextUnit);
+    setShowTempPicker(false);
   };
 
   const detectDeviceTimezone = () => {
@@ -445,6 +454,33 @@ export default function ProfileScreen() {
         </Card>
 
         <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>{t('profile.measurement')}</Text>
+        </View>
+        <Card style={styles.sectionCard}>
+          <TouchableOpacity onPress={() => setShowUnitPicker(true)}>
+            <View style={styles.settingRow}>
+              <View style={styles.settingIcon}><Feather name="sliders" size={20} color={colors.t1} /></View>
+              <View style={styles.settingContent}>
+                <Text style={styles.settingLabel}>{t('profile.units')}</Text>
+                <Text style={styles.settingSub}>{unit}</Text>
+              </View>
+              <Text style={styles.chevron}>›</Text>
+            </View>
+          </TouchableOpacity>
+          <View style={styles.infoDivider} />
+          <TouchableOpacity onPress={() => setShowTempPicker(true)}>
+            <View style={styles.settingRow}>
+              <View style={styles.settingIcon}><Feather name="thermometer" size={20} color={colors.t1} /></View>
+              <View style={styles.settingContent}>
+                <Text style={styles.settingLabel}>{t('profile.temperature')}</Text>
+                <Text style={styles.settingSub}>{tempUnit}</Text>
+              </View>
+              <Text style={styles.chevron}>›</Text>
+            </View>
+          </TouchableOpacity>
+        </Card>
+
+        <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>{t('profile.settings')}</Text>
         </View>
         <Card style={styles.sectionCard}>
@@ -465,17 +501,6 @@ export default function ProfileScreen() {
               <View style={styles.settingContent}>
                 <Text style={styles.settingLabel}>{t('profile.timezone')}</Text>
                 <Text style={styles.settingSub}>{profile?.timezone || 'Africa/Addis_Ababa'}</Text>
-              </View>
-              <Text style={styles.chevron}>›</Text>
-            </View>
-          </TouchableOpacity>
-          <View style={styles.infoDivider} />
-          <TouchableOpacity onPress={() => setShowUnitPicker(true)}>
-            <View style={styles.settingRow}>
-              <View style={styles.settingIcon}><Feather name="sliders" size={20} color={colors.t1} /></View>
-              <View style={styles.settingContent}>
-                <Text style={styles.settingLabel}>{t('profile.units')}</Text>
-                <Text style={styles.settingSub}>{unit}</Text>
               </View>
               <Text style={styles.chevron}>›</Text>
             </View>
@@ -850,6 +875,34 @@ export default function ProfileScreen() {
                     <Text style={{ fontSize: 16, fontWeight: '600', color: colors.t1 }}>{option}</Text>
                     <Text style={{ fontSize: 11, color: colors.t3, marginTop: 2 }}>
                       {option === 'mg/dL' ? t('profile.unitDescMgdl') : t('profile.unitDescMmolL')}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
+      <Modal visible={showTempPicker} animationType="slide" transparent>
+        <TouchableWithoutFeedback onPress={() => setShowTempPicker(false)}>
+          <View style={{ flex: 1, backgroundColor: 'transparent', justifyContent: 'flex-end' }}>
+            <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 40, ...shadows.md }} onStartShouldSetResponder={() => true}>
+              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
+              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, marginBottom: 4 }}>{t('profile.temperature')}</Text>
+              <Text style={{ fontSize: 12, color: colors.t3, marginBottom: 16 }}>{t('profile.tempHint')}</Text>
+              {(['°C', '°F'] as const).map((option) => (
+                <TouchableOpacity
+                  key={option}
+                  onPress={() => handleTempUnitChange(option)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 4 }}
+                >
+                  <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: tempUnit === option ? colors.green : colors.t4, alignItems: 'center', justifyContent: 'center' }}>
+                    {tempUnit === option && <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: colors.green }} />}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 16, fontWeight: '600', color: colors.t1 }}>{option}</Text>
+                    <Text style={{ fontSize: 11, color: colors.t3, marginTop: 2 }}>
+                      {option === '°C' ? t('profile.tempDescC') : t('profile.tempDescF')}
                     </Text>
                   </View>
                 </TouchableOpacity>

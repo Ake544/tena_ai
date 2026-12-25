@@ -1,5 +1,5 @@
 jest.mock('expo-sqlite', () => {
-  const store: Record<string, any[]> = { pending_logs: [], cache: [] };
+  const store: Record<string, any[]> = { pending_logs: [], pending_vitals: [], cache: [] };
   let autoId = 1;
 
   const mockDb = {
@@ -17,15 +17,53 @@ jest.mock('expo-sqlite', () => {
         store.pending_logs.push(row);
         return { lastInsertRowId: row.id };
       }
+      if (sql.includes('INSERT INTO pending_vitals')) {
+        const row = {
+          id: autoId++,
+          measured_at: params![0],
+          systolic: params![1],
+          diastolic: params![2],
+          heart_rate: params![3],
+          temperature_c: params![4],
+          respiratory_rate: params![5],
+          spo2: params![6],
+          synced: params![7],
+        };
+        store.pending_vitals.push(row);
+        return { lastInsertRowId: row.id };
+      }
       if (sql.includes('UPDATE pending_logs SET synced')) {
         const id = params![0];
         const row = store.pending_logs.find((r: any) => r.id === id);
         if (row) row.synced = 1;
       }
+      if (sql.includes('UPDATE pending_vitals SET synced = 1')) {
+        const id = params![0];
+        const row = store.pending_vitals.find((r: any) => r.id === id);
+        if (row) row.synced = 1;
+      }
+      if (sql.includes('UPDATE pending_vitals SET systolic')) {
+        const id = params![6];
+        const row = store.pending_vitals.find((r: any) => r.id === id && r.synced === 0);
+        if (row) {
+          row.systolic = params![0];
+          row.diastolic = params![1];
+          row.heart_rate = params![2];
+          row.temperature_c = params![3];
+          row.respiratory_rate = params![4];
+          row.spo2 = params![5];
+        }
+      }
       if (sql.includes('DELETE FROM pending_logs WHERE synced')) {
         store.pending_logs = store.pending_logs.filter((r: any) => r.synced !== 1);
       } else if (sql.includes('DELETE FROM pending_logs')) {
         store.pending_logs = [];
+      }
+      if (sql.includes('DELETE FROM pending_vitals WHERE synced = 1')) {
+        store.pending_vitals = store.pending_vitals.filter((r: any) => r.synced !== 1);
+      } else if (sql.includes('DELETE FROM pending_vitals')) {
+        const id = params![0];
+        store.pending_vitals = store.pending_vitals.filter((r: any) => r.id !== id);
       }
       if (sql.includes('INSERT OR REPLACE INTO cache')) {
         const existing = store.cache.find((c: any) => c.key === params![0]);
@@ -35,6 +73,12 @@ jest.mock('expo-sqlite', () => {
       return {};
     }),
     getAllAsync: jest.fn().mockImplementation(async (sql: string, params?: any[]) => {
+      if (sql.includes('FROM pending_vitals')) {
+        if (sql.includes('WHERE synced = 0')) {
+          return store.pending_vitals.filter((r: any) => r.synced === 0);
+        }
+        return store.pending_vitals;
+      }
       if (sql.includes('WHERE synced = 0')) {
         return store.pending_logs.filter((r: any) => r.synced === 0);
       }
@@ -55,6 +99,7 @@ jest.mock('expo-sqlite', () => {
     __store: store,
     __reset: () => {
       store.pending_logs = [];
+      store.pending_vitals = [];
       store.cache = [];
       autoId = 1;
     },
@@ -67,6 +112,16 @@ import * as SQLite from 'expo-sqlite';
 beforeEach(() => {
   (SQLite as any).__reset();
 });
+
+const sampleVital = {
+  measured_at: '2026-12-25T08:00:00.000Z',
+  systolic: 120,
+  diastolic: 80,
+  heart_rate: 72,
+  temperature_c: 36.8,
+  respiratory_rate: 16,
+  spo2: 98,
+};
 
 describe('dbService', () => {
   describe('saveLog', () => {
@@ -125,6 +180,82 @@ describe('dbService', () => {
       const all = await dbService.getAllLogs();
       expect(all).toHaveLength(1);
       expect(all[0].value).toBe(100);
+    });
+  });
+
+  describe('pending vitals queue', () => {
+    it('saves a vital and returns it as pending', async () => {
+      const id = await dbService.saveVital(sampleVital);
+      expect(id).toBeGreaterThan(0);
+      const pending = await dbService.getPendingVitals();
+      expect(pending).toHaveLength(1);
+      expect(pending[0]).toMatchObject({ ...sampleVital, id, synced: false });
+    });
+
+    it('returns only unsynced vitals from getPendingVitals', async () => {
+      await dbService.saveVital(sampleVital);
+      await dbService.saveVital({ ...sampleVital, heart_rate: 90, synced: true });
+      const pending = await dbService.getPendingVitals();
+      expect(pending).toHaveLength(1);
+      expect(pending[0].heart_rate).toBe(72);
+    });
+
+    it('marks a vital as synced and clears only synced vitals', async () => {
+      const firstId = await dbService.saveVital(sampleVital);
+      await dbService.saveVital({ ...sampleVital, heart_rate: 90 });
+      await dbService.markVitalSynced(firstId);
+
+      const pending = await dbService.getPendingVitals();
+      expect(pending).toHaveLength(1);
+      expect(pending[0].heart_rate).toBe(90);
+
+      await dbService.clearSyncedVitals();
+      const rows = (SQLite as any).__store.pending_vitals;
+      expect(rows).toHaveLength(1);
+      expect(rows[0].id).not.toBe(firstId);
+    });
+
+    it('updates a pending vital', async () => {
+      const id = await dbService.saveVital(sampleVital);
+      await dbService.updatePendingVital(id, {
+        systolic: 130,
+        diastolic: 85,
+        heart_rate: 76,
+        temperature_c: 37.2,
+        respiratory_rate: 18,
+        spo2: 97,
+      });
+      const pending = await dbService.getPendingVitals();
+      expect(pending[0]).toMatchObject({
+        id,
+        systolic: 130,
+        diastolic: 85,
+        heart_rate: 76,
+        temperature_c: 37.2,
+        respiratory_rate: 18,
+        spo2: 97,
+      });
+    });
+
+    it('does not update a vital that was already synced', async () => {
+      const id = await dbService.saveVital(sampleVital);
+      await dbService.markVitalSynced(id);
+      await dbService.updatePendingVital(id, {
+        systolic: null,
+        diastolic: null,
+        heart_rate: 99,
+        temperature_c: null,
+        respiratory_rate: null,
+        spo2: null,
+      });
+      const rows = (SQLite as any).__store.pending_vitals;
+      expect(rows[0].heart_rate).toBe(72);
+    });
+
+    it('deletes a pending vital', async () => {
+      const id = await dbService.saveVital(sampleVital);
+      await dbService.deletePendingVital(id);
+      expect(await dbService.getPendingVitals()).toHaveLength(0);
     });
   });
 

@@ -1,5 +1,6 @@
-import sys
 import os
+import sys
+from datetime import datetime
 import pytest
 from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
@@ -16,6 +17,7 @@ from app.core.security import create_access_token
 from app.models.patient import Patient
 from app.models.glucose import GlucoseLog
 from app.models.alert import Alert
+from app.models.vital import VitalSign
 
 engine = create_engine(settings.database_url.replace("postgresql://", "postgresql+psycopg://"))
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -65,7 +67,7 @@ def client(db):
 def verified_user(db):
     from app.core.security import hash_password
     patient = Patient(
-        full_name="Test User",
+        full_name="Ayele",
         email="test@example.com",
         password_hash=hash_password("TestPass123!"),
         email_verified=True,
@@ -107,7 +109,7 @@ def sample_glucose_log(db, verified_user):
         patient_id=verified_user.id,
         value=120.0,
         reading_type="Fasting",
-        timestamp="2026-09-21T07:00:00",
+        timestamp=datetime.utcnow().replace(microsecond=0),
         symptoms=None,
         synced=True,
     )

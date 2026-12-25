@@ -1,0 +1,390 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      landing: ${{ steps.filter.outputs.landing }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect changed paths
+        id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          event="${GITHUB_EVENT_NAME}"
+
+          if [ "$event" = "workflow_dispatch" ]; then
+            echo "Manual run: deploying backend and landing."
+            backend=true
+            landing=true
+          elif [ "$event" != "push" ]; then
+            backend=false
+            landing=false
+          else
+            before="${{ github.event.before }}"
+            if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${before}^{commit}" 2>/dev/null; then
+              echo "No usable previous commit; deploying backend and landing."
+              backend=true
+              landing=true
+            else
+              changed="$(git diff --name-only "$before" "${{ github.sha }}")"
+              echo "Changed files:"
+              echo "$changed"
+              if grep -qE '^\.github/workflows/' <<< "$changed"; then
+                echo "Workflow changed; deploying backend and landing."
+                backend=true
+                landing=true
+              else
+                if grep -qE '^backend/' <<< "$changed"; then backend=true; else backend=false; fi
+                if grep -qE '^landing/' <<< "$changed"; then landing=true; else landing=false; fi
+              fi
+            fi
+          fi
+
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "landing=$landing" >> "$GITHUB_OUTPUT"
+
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tenachin_ai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tenachin_ai"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tenachin_ai
+      REDIS_URL: redis://localhost:6379/0
+      JWT_SECRET: ci-only-jwt-secret-change-me
+      JWT_ALGORITHM: HS256
+      RESEND_API_KEY: re_ci_placeholder
+      GROQ_API_KEY: gsk_ci_placeholder
+      CLOUDFLARE_R2_ACCESS_KEY_ID: ci-placeholder
+      CLOUDFLARE_R2_SECRET_ACCESS_KEY: ci-placeholder
+      CLOUDFLARE_R2_BUCKET_NAME: ci-placeholder
+      CLOUDFLARE_R2_ENDPOINT_URL: https://example.invalid
+      FRONTEND_URL: http://localhost:8081
+      ENABLE_DOCS: "false"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run backend tests
+        working-directory: backend
+        run: python -m pytest -q
+
+  frontend-checks:
+    name: Frontend typecheck and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install frontend dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Run frontend tests
+        run: npm test -- --runInBand --ci
+
+  landing-checks:
+    name: Landing checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate landing files
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("landing")
+          required = [
+              "index.html",
+              "vercel.json",
+              "manifest.json",
+              "robots.txt",
+              "sitemap.xml",
+              "llms.txt",
+              "locales/en.json",
+              "locales/am.json",
+              "locales/or.json",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f"Missing landing files: {', '.join(missing)}")
+
+          for path in root.rglob("*.json"):
+              if ".vercel" in path.parts:
+                  continue
+              json.loads(path.read_text(encoding="utf-8"))
+
+          print("Landing files and JSON are valid.")
+          PY
+
+  deploy-backend:
+    name: Deploy backend to VPS
+    needs: [changes, backend-tests]
+    if: needs.changes.outputs.backend == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://api.tenachinai.site
+    concurrency:
+      group: deploy-backend-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate deployment secrets
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "Missing required secrets: VPS_HOST and/or VPS_SSH_KEY." >&2
+            exit 1
+          fi
+
+      - name: Configure SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/tena_deploy
+          chmod 600 ~/.ssh/tena_deploy
+          if [ -n "$VPS_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          else
+            ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" > ~/.ssh/known_hosts 2>/dev/null
+            test -s ~/.ssh/known_hosts
+          fi
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Package backend release
+        run: git archive --format=tar.gz --output=/tmp/tena-backend.tar.gz HEAD backend
+
+      - name: Upload backend release
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER || 'administrator' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          scp -P "$VPS_PORT" -i ~/.ssh/tena_deploy \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            /tmp/tena-backend.tar.gz \
+            "${VPS_USER}@${VPS_HOST}:/tmp/tena-backend-${GITHUB_SHA}.tar.gz"
+
+      - name: Deploy backend over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER || 'administrator' }}
+          VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
+        run: |
+          set -euo pipefail
+          ssh -p "$VPS_PORT" -i ~/.ssh/tena_deploy \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "${VPS_USER}@${VPS_HOST}" \
+            "bash -s -- '/tmp/tena-backend-${GITHUB_SHA}.tar.gz' '${GITHUB_SHA}'" <<'REMOTE'
+          set -euo pipefail
+          ARCHIVE="$1"
+          SHA="$2"
+
+          if ! sudo -n true 2>/dev/null; then
+            echo "Passwordless sudo is required for ${USER} on the deployment server." >&2
+            exit 1
+          fi
+
+          ARCHIVE_FILES="$(tar -tzf "$ARCHIVE")"
+          if ! grep -q '^backend/docker-compose.prod.yml$' <<< "$ARCHIVE_FILES"; then
+            echo "Invalid release archive: docker-compose.prod.yml is missing." >&2
+            exit 1
+          fi
+          if grep -Eq '(^|/)\.env$|(^|/)\.env\.(local|production|development|test)$|(^|/)certbot(/|$)' <<< "$ARCHIVE_FILES"; then
+            echo "Refusing to deploy an archive containing protected .env or certbot files." >&2
+            exit 1
+          fi
+
+          trap 'rm -f "$ARCHIVE"' EXIT
+
+          sudo mkdir -p /opt/tena
+          sudo tar -xzf "$ARCHIVE" -C /opt/tena
+
+          cd /opt/tena/backend
+          COMPOSE="docker compose -f docker-compose.prod.yml"
+
+          sudo $COMPOSE up -d postgres redis
+          READY=false
+          for _ in $(seq 1 30); do
+            if sudo $COMPOSE exec -T postgres pg_isready -U postgres -d tenachin_ai >/dev/null 2>&1 \
+              && sudo $COMPOSE exec -T redis redis-cli ping >/dev/null 2>&1; then
+              READY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$READY" != "true" ]; then
+            echo "PostgreSQL and Redis did not become ready." >&2
+            exit 1
+          fi
+
+          sudo $COMPOSE build backend
+          sudo $COMPOSE run --rm backend alembic upgrade head
+          sudo $COMPOSE up -d --no-build
+
+          sudo $COMPOSE exec -T nginx nginx -t
+          sudo $COMPOSE exec -T nginx nginx -s reload
+
+          HEALTHY=false
+          for _ in $(seq 1 30); do
+            if curl -fsSk https://localhost/health 2>/dev/null | grep -q '"status":"ok"'; then
+              HEALTHY=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$HEALTHY" != "true" ]; then
+            echo "Backend health check failed. Recent backend logs:" >&2
+            sudo $COMPOSE logs --tail=100 backend >&2 || true
+            exit 1
+          fi
+
+          echo "Backend deployed successfully (${SHA})."
+          REMOTE
+
+  deploy-landing:
+    name: Deploy landing site to Vercel
+    needs: [changes, landing-checks]
+    if: needs.changes.outputs.landing == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://tenachinai.site
+    concurrency:
+      group: deploy-landing-production
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID || 'team_da9lGD8XifLaYYWrVUXwEUOo' }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID || 'prj_q2u1qmf2QuY5D3UFeCoNbojtCwqG' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Validate Vercel secret
+        run: |
+          set -euo pipefail
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Missing required secret: VERCEL_TOKEN." >&2
+            exit 1
+          fi
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull production settings
+        working-directory: landing
+        run: vercel pull --yes --environment=production
+
+      - name: Build landing site
+        working-directory: landing
+        run: vercel build --prod
+
+      - name: Deploy landing site
+        working-directory: landing
+        run: vercel deploy --prebuilt --prod

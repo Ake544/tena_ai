@@ -49,8 +49,8 @@ export default function AppointmentsScreen() {
     if (diff < 0) return { text: t('appointments.overdue'), color: colors.red };
     if (diff === 0) return { text: t('appointments.today'), color: colors.gold2 };
     if (diff === 1) return { text: t('appointments.tomorrow'), color: colors.gold2 };
-    if (diff <= 7) return { text: t('appointments.days', { count: diff }), color: colors.green };
-    return { text: t('appointments.days', { count: diff }), color: colors.t3 };
+    if (diff <= 7) return { text: t('appointments.days', { days: diff }), color: colors.green };
+    return { text: t('appointments.days', { days: diff }), color: colors.t3 };
   };
 
   const openAdd = () => {

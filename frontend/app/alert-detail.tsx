@@ -6,15 +6,53 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { colors, shadows } from '../constants/theme';
 import { AlertDetailSkeleton } from '../components/Skeletons';
-import { alertService } from '../services/alerts';
-import { convertMgdlText } from '../constants/glucoseUnits';
+import AlertLanguageSwitcher from '../components/AlertLanguageSwitcher';
+import { alertService, type Alert as AlertData } from '../services/alerts';
+import { convertMgdlText, type GlucoseUnit } from '../constants/glucoseUnits';
 import { useGlucoseUnit } from '../contexts/GlucoseUnitContext';
+import { useAlertLanguage } from '../hooks/useAlertLanguage';
 
 const SEVERITY_CONFIG: Record<string, { bg: string; border: string; icon: string; text: string; labelKey: string }> = {
   urgent: { bg: '#FEE2E2', border: '#FECACA', icon: 'alert-triangle', text: '#991B1B', labelKey: 'alerts.urgent' },
   warning: { bg: '#FEF3C7', border: '#FDE68A', icon: 'alert-circle', text: '#92400E', labelKey: 'alerts.warning' },
   info: { bg: '#DBEAFE', border: '#93C5FD', icon: 'info', text: '#1E40AF', labelKey: 'alerts.info' },
 };
+
+function AlertDetailCard({ alert, unit }: { alert: AlertData; unit: GlucoseUnit }) {
+  const { t } = useTranslation();
+  const { sections, active, activeCode, setSelected } = useAlertLanguage(alert.body);
+  const cfg = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.info;
+  const severityLabel = t(cfg.labelKey);
+  const title = active?.title ?? alert.title;
+  const body = active?.text ?? alert.body;
+
+  return (
+    <View style={{ marginBottom: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)', ...shadows.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: cfg.bg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          <Feather name={cfg.icon as any} size={20} color={cfg.text} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: colors.t1, flex: 1 }}>{convertMgdlText(title, unit)}</Text>
+            <View style={{ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 50, backgroundColor: cfg.bg }}>
+              <Text style={{ fontSize: 10, fontWeight: '700', color: cfg.text }}>{severityLabel}</Text>
+            </View>
+          </View>
+          {sections.length > 1 && (
+            <AlertLanguageSwitcher
+              sections={sections}
+              activeCode={activeCode}
+              onSelect={setSelected}
+              style={{ marginBottom: 8 }}
+            />
+          )}
+          <Text style={{ fontSize: 13, color: colors.t2, lineHeight: 20 }}>{convertMgdlText(body, unit)}</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
 
 export default function AlertDetailScreen() {
   const { t } = useTranslation();
@@ -64,28 +102,9 @@ export default function AlertDetailScreen() {
             <Text style={{ fontSize: 13, color: colors.t3, marginTop: 4, textAlign: 'center' }}>{t('alerts.caughtUp')}</Text>
           </View>
         ) : (
-          alerts.map((alert) => {
-            const cfg = SEVERITY_CONFIG[alert.severity] || SEVERITY_CONFIG.info;
-            const severityLabel = t(cfg.labelKey);
-            return (
-              <View key={alert.id} style={{ marginBottom: 12, backgroundColor: colors.surface, borderRadius: 24, padding: 16, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)', ...shadows.sm }}>
-                <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-                  <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: cfg.bg, alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <Feather name={cfg.icon as any} size={20} color={cfg.text} />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: colors.t1, flex: 1 }}>{convertMgdlText(alert.title, unit)}</Text>
-                      <View style={{ paddingVertical: 2, paddingHorizontal: 8, borderRadius: 50, backgroundColor: cfg.bg }}>
-                        <Text style={{ fontSize: 10, fontWeight: '700', color: cfg.text }}>{severityLabel}</Text>
-                      </View>
-                    </View>
-                    <Text style={{ fontSize: 13, color: colors.t2, lineHeight: 20 }}>{convertMgdlText(alert.body, unit)}</Text>
-                  </View>
-                </View>
-              </View>
-            );
-          })
+          alerts.map((alert) => (
+            <AlertDetailCard key={alert.id} alert={alert} unit={unit} />
+          ))
         )}
       </ScrollView>
     </View>

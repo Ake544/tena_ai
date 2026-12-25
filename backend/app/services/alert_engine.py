@@ -110,6 +110,8 @@ Ol’aanaa
 
 Safarri sukkaara keessanii {triggered.value} mg/dL dha; kun karoora keessanii ol. Harka keessan dhiqaa gogsaa, mirkaneessuufis irra deebi’aa safaraa. Yoo ol’aanaa ta’ee ture, har’uma doktora keessan quunnamaa; karoorri kunuunsa keessanii yookiin doktorri keessan yoo isinitti hime malee hamma qorichaa hin jijjiirinaa. Yoo isin ol deebisaa, garaa isin dhukkubaa, hafuura baafachuun isinitti ulfaataa yookiin gad fagaataa, afuurri keessan urgaa fuduraa qabaataa, sammuun isinitti makamaa yookiin hirribni hin baratamne isin qabate, battaluma sana yaala hatattamaa barbaadaa.
 
+In Amharic:
+
 ከፍተኛ (ከዒላማው በላይ)
 
 የደምዎ የስኳር መጠን {triggered.value} mg/dL ሲሆን ከዒላማዎ በላይ ነው። እጅዎን ታጥበው ካደረቁ በኋላ ለማረጋገጥ እንደገና ይመርምሩ። ከፍ ብሎ ከቀጠለ ዛሬውኑ ሐኪምዎን ያማክሩ፤ የሕክምና ዕቅድዎ ወይም ሐኪምዎ ካላዘዘዎት በስተቀር የመድኃኒትዎን መጠን አይቀይሩ። ማስታወክ፣ የሆድ ሕመም፣ ጥልቅ ወይም አስቸጋሪ አተነፋፈስ፣ ፍራፍሬ የሚመስል የትንፋሽ ጠረን፣ ግራ መጋባት ወይም ያልተለመደ እንቅልፍ ካጋጠመዎት ወዲያውኑ የድንገተኛ ሕክምና ያግኙ።""",
@@ -159,6 +161,8 @@ In Afaan Oromo:
 Gadi aanaa
 
 Safarri sukkaara keessanii {triggered.value} mg/dL dha; kun karoora keessanii gadi. Yoo dammaqxanii jirtanii fi liqimsuu dandeessan, amma sukkaara dafee hojjetu giraama 15 (fkn. cuunfaa yookiin lallaafaa sukkaara qabu walakkaa kubbaayyaa) fudhadhaa, daqiiqaa 15 boodas irra deebi’aa safaraa. Yoo ammas 70 mg/dL gadi ta’e irra deebi’aa fudhadhaa; yeroo sirratu immoo nyaata nyaadhaa. Yoo sammuun isinitti makame, of wallaaltan, gaggabdan yookiin liqimsuu dadhabdan, namni biraa battaluma sana gargaarsa hatattamaa waamuu qaba; afaan keessan keessas homaa kaa’uu hin qabu.
+
+In Amharic:
 
 ዝቅተኛ (ከዒላማው በታች)
 

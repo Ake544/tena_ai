@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ComponentRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, Alert, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Pressable } from 'react-native';
+import { Animated, Easing, LayoutChangeEvent, View, Text, ScrollView, TouchableOpacity, TextInput, Modal, Alert, KeyboardAvoidingView, Platform, TouchableWithoutFeedback, Pressable } from 'react-native';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
@@ -9,17 +9,21 @@ import Button from '../../components/Button';
 import { colors, spacing, borderRadius, typography, shadows } from '../../constants/theme';
 import { classifyGlucose } from '../../constants/glucoseTargets';
 import {
+  MAX_GLUCOSE_MGDL,
+  MIN_GLUCOSE_MGDL,
   clampGlucoseMgdl,
   formatGlucose,
   formatGlucoseRange,
   getValueOptions,
   glucoseStep,
+  parseGlucoseInput,
   toCanonicalMgdl,
   toDisplayGlucose,
 } from '../../constants/glucoseUnits';
 import { useGlucoseUnit } from '../../contexts/GlucoseUnitContext';
 import Spinner from '../../components/Spinner';
 import { LogSkeleton } from '../../components/Skeletons';
+import VitalsLogger from '../../components/VitalsLogger';
 import { patientService } from '../../services/patient';
 import { dbService } from '../../services/db';
 import { syncService } from '../../services/sync';
@@ -53,12 +57,15 @@ const SHORT_SLOT_LABELS: Record<string, string> = {
 
 const VALUE_ITEM_HEIGHT = 44;
 const VALUE_PICKER_HEIGHT = VALUE_ITEM_HEIGHT * 5;
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const FLUID_EASING = Easing.bezier(0.22, 1, 0.36, 1);
 
 export default function LogScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { unit, setUnit } = useGlucoseUnit();
+  const [mode, setMode] = useState<'glucose' | 'vitals'>('glucose');
   const [value, setValue] = useState(118);
   const [selectedType, setSelectedType] = useState('Pre-Dinner');
   const [selectedSymptoms, setSelectedSymptoms] = useState<SymptomEntry[]>([]);
@@ -73,8 +80,17 @@ export default function LogScreen() {
   const [showMedModal, setShowMedModal] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [showValuePicker, setShowValuePicker] = useState(false);
+  const [valuePickerMode, setValuePickerMode] = useState<'scroll' | 'manual'>('scroll');
+  const [manualValue, setManualValue] = useState('');
+  const [manualValueInvalid, setManualValueInvalid] = useState(false);
   const [pickerValue, setPickerValue] = useState(118);
   const valueScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contentScrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [segmentWidth, setSegmentWidth] = useState(0);
+  const modeProgress = useRef(new Animated.Value(0)).current;
+  const contentOpacity = useRef(new Animated.Value(1)).current;
+  const contentTranslateY = useRef(new Animated.Value(0)).current;
+  const contentAnimation = useRef<Animated.CompositeAnimation | null>(null);
 
   const todayQ = useQuery({ queryKey: ['glucose', 'today'], queryFn: patientService.getTodayReadings, retry: false });
   const medsQ = useQuery({ queryKey: ['medications'], queryFn: medicationService.list, retry: false });
@@ -241,8 +257,7 @@ export default function LogScreen() {
   const pickerCanonical = clampGlucoseMgdl(toCanonicalMgdl(pickerValue, unit));
   const pickerStatus = classifyGlucose(pickerCanonical, selectedType).status;
   const pickerDangerColor = pickerStatus === 'low' ? colors.red : pickerStatus === 'high' ? '#D97706' : colors.green;
-  const pickerDangerBg = pickerStatus === 'low' ? colors.redLight : pickerStatus === 'high' ? colors.goldLight : colors.greenXlight;
-  const pickerDangerBorder = pickerStatus === 'low' ? 'rgba(217,79,61,0.25)' : pickerStatus === 'high' ? 'rgba(217,119,6,0.25)' : colors.greenLight;
+  const supportedRangeLabel = `${formatGlucoseRange(MIN_GLUCOSE_MGDL, MAX_GLUCOSE_MGDL, unit)} ${unit}`;
 
   const adjustValue = (direction: 1 | -1) => {
     const nextDisplay = Math.round((toDisplayGlucose(value, unit) + direction * glucoseStep(unit)) * 10) / 10;
@@ -250,13 +265,86 @@ export default function LogScreen() {
   };
 
   const openValuePicker = () => {
-    setPickerValue(toDisplayGlucose(value, unit));
+    const initialDisplay = toDisplayGlucose(value, unit);
+    setPickerValue(initialDisplay);
+    setManualValue(formatGlucose(value, unit));
+    setManualValueInvalid(false);
+    setValuePickerMode('scroll');
     setShowValuePicker(true);
   };
 
-  const confirmValuePicker = () => {
-    setValue(clampGlucoseMgdl(toCanonicalMgdl(pickerValue, unit)));
+  const closeValuePicker = () => {
     setShowValuePicker(false);
+  };
+
+  const switchValuePickerMode = (nextMode: 'scroll' | 'manual') => {
+    if (nextMode === valuePickerMode) return;
+    if (nextMode === 'manual') {
+      setManualValue(formatGlucose(toCanonicalMgdl(pickerValue, unit), unit));
+      setManualValueInvalid(false);
+    } else {
+      const canonical = parseGlucoseInput(manualValue, unit);
+      if (canonical != null) {
+        setPickerValue(toDisplayGlucose(canonical, unit));
+      }
+    }
+    setValuePickerMode(nextMode);
+  };
+
+  const handleManualValueChange = (text: string) => {
+    setManualValue(text);
+    setManualValueInvalid(false);
+    const canonical = parseGlucoseInput(text, unit);
+    if (canonical != null) {
+      setPickerValue(toDisplayGlucose(canonical, unit));
+    }
+  };
+
+  const confirmValuePicker = () => {
+    if (valuePickerMode === 'manual') {
+      const canonical = parseGlucoseInput(manualValue, unit);
+      if (canonical == null) {
+        setManualValueInvalid(true);
+        return;
+      }
+      setValue(canonical);
+    } else {
+      setValue(clampGlucoseMgdl(toCanonicalMgdl(pickerValue, unit)));
+    }
+    setShowValuePicker(false);
+  };
+
+  const switchMode = (nextMode: 'glucose' | 'vitals') => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    contentScrollRef.current?.scrollTo({ y: 0, animated: true });
+
+    Animated.timing(modeProgress, {
+      toValue: nextMode === 'vitals' ? 1 : 0,
+      duration: 260,
+      easing: FLUID_EASING,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+
+    contentAnimation.current?.stop();
+    contentOpacity.setValue(0);
+    contentTranslateY.setValue(nextMode === 'vitals' ? 12 : -12);
+    const animation = Animated.parallel([
+      Animated.timing(contentOpacity, {
+        toValue: 1,
+        duration: 240,
+        easing: FLUID_EASING,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+      Animated.timing(contentTranslateY, {
+        toValue: 0,
+        duration: 300,
+        easing: FLUID_EASING,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    ]);
+    contentAnimation.current = animation;
+    animation.start();
   };
 
   if (loading) return <LogSkeleton />;
@@ -264,35 +352,111 @@ export default function LogScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <View style={{ backgroundColor: colors.green, paddingTop: 52, paddingHorizontal: 24, paddingBottom: 24, flexShrink: 0 }}>
-        <View style={{ marginBottom: 20 }}>
+        <View style={{ marginBottom: 16 }}>
           <Text style={{ fontSize: 20, fontWeight: '800', color: colors.white }}>{t('log.title')}</Text>
-          <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} · {t('log.allInUnit', { unit })}</Text>
+          <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            {mode === 'glucose' ? ` · ${t('log.allInUnit', { unit })}` : ''}
+          </Text>
         </View>
-        <View style={{ flexDirection: 'row', gap: 5 }}>
-          {allReadingTypes.map((type, i) => {
-            const slot = todaySlots.find(s => s.reading_type === type);
-            const val = slot?.value;
-            const status = val != null ? classifyGlucose(val, type).status : null;
-            const color = status === 'high' ? '#f87171' : status === 'low' ? '#fca5a5' : status === 'normal' ? '#6ee7b7' : 'rgba(255,255,255,0.25)';
+        <View
+          onLayout={(event: LayoutChangeEvent) => {
+            const nextWidth = (event.nativeEvent.layout.width - 8) / 2;
+            if (nextWidth > 0 && Math.abs(nextWidth - segmentWidth) > 0.5) setSegmentWidth(nextWidth);
+          }}
+          style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 50, padding: 4, marginBottom: 16 }}
+        >
+          {segmentWidth > 0 && (
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: 4,
+                bottom: 4,
+                left: 4,
+                width: segmentWidth,
+                borderRadius: 50,
+                backgroundColor: colors.white,
+                transform: [
+                  {
+                    translateX: modeProgress.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [0, segmentWidth],
+                    }),
+                  },
+                ],
+              }}
+            />
+          )}
+          {(['glucose', 'vitals'] as const).map((nextMode) => {
+            const active = mode === nextMode;
+            const label = nextMode === 'glucose' ? t('log.glucoseTab') : t('vitals.title');
+            const activeLabelOpacity = nextMode === 'glucose'
+              ? modeProgress.interpolate({ inputRange: [0, 1], outputRange: [1, 0] })
+              : modeProgress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
             return (
-              <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' }}>
-                <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val != null ? formatGlucose(val, unit) : '—'}</Text>
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.65}
-                  allowFontScaling={false}
-                  style={{ fontSize: 9, color: val ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.3)', marginTop: 2, width: '100%', textAlign: 'center' }}
-                >
-                  {SHORT_SLOT_LABELS[type] || type}
-                </Text>
-              </View>
+              <TouchableOpacity
+                key={nextMode}
+                onPress={() => switchMode(nextMode)}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+                style={{ flex: 1, paddingVertical: 9, borderRadius: 50, alignItems: 'center', justifyContent: 'center' }}
+              >
+                <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 13, fontWeight: '800', color: 'rgba(255,255,255,0.8)' }}>{label}</Text>
+                  <Animated.Text style={{ position: 'absolute', fontSize: 13, fontWeight: '800', color: colors.green, opacity: activeLabelOpacity }}>
+                    {label}
+                  </Animated.Text>
+                </View>
+              </TouchableOpacity>
             );
           })}
         </View>
+        <Animated.View style={{ opacity: contentOpacity, transform: [{ translateY: contentTranslateY }] }}>
+          {mode === 'glucose' ? (
+          <View style={{ flexDirection: 'row', gap: 5 }}>
+            {allReadingTypes.map((type, i) => {
+              const slot = todaySlots.find(s => s.reading_type === type);
+              const val = slot?.value;
+              const status = val != null ? classifyGlucose(val, type).status : null;
+              const color = status === 'high' ? '#f87171' : status === 'low' ? '#fca5a5' : status === 'normal' ? '#6ee7b7' : 'rgba(255,255,255,0.25)';
+              return (
+                <View key={i} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' }}>
+                  <Text style={{ fontSize: 14, fontWeight: '800', color, fontVariant: ['tabular-nums'] }}>{val != null ? formatGlucose(val, unit) : '—'}</Text>
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.65}
+                    allowFontScaling={false}
+                    style={{ fontSize: 9, color: val ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.3)', marginTop: 2, width: '100%', textAlign: 'center' }}
+                  >
+                    {SHORT_SLOT_LABELS[type] || type}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        ) : (
+          <View style={{ backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 }}>
+            <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', lineHeight: 17 }}>{t('vitals.headerHint')}</Text>
+          </View>
+        )}
+        </Animated.View>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingTop: 20, paddingBottom: 126 }}>
+      <ScrollView
+        ref={contentScrollRef}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: 126 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
+        <Animated.View style={{ opacity: contentOpacity, transform: [{ translateY: contentTranslateY }] }}>
+        {mode === 'vitals' ? (
+          <VitalsLogger />
+        ) : (
+          <>
         <View style={{ marginHorizontal: 16, marginBottom: 16, backgroundColor: colors.surface, borderRadius: 24, padding: 20, ...shadows.sm, borderWidth: 1, borderColor: 'rgba(11,77,59,0.06)' }}>
           <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t1, marginBottom: 14 }}>{t('log.addReading')}</Text>
 
@@ -578,100 +742,140 @@ export default function LogScreen() {
             </View>
           </View>
         </Modal>
-
+          </>
+        )}
+        </Animated.View>
       </ScrollView>
 
       {showValuePicker && (
-        <Modal visible animationType="slide" transparent onRequestClose={() => setShowValuePicker(false)}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
-            <Pressable
-              onPress={() => setShowValuePicker(false)}
-              style={{ flex: 1 }}
-            />
-            <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 36, ...shadows.md }}>
-              <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
-              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 4 }}>{t('log.valueWithUnit', { unit })}</Text>
-              <Text style={{ fontSize: 12, color: colors.t3, textAlign: 'center', marginBottom: 12 }}>
-                {t('log.normalRange')} · {formatGlucoseRange(valueTarget.low, valueTarget.high, unit)} {unit}
-              </Text>
-              <View style={{ height: VALUE_PICKER_HEIGHT, marginBottom: 16, overflow: 'hidden' }}>
-                <View
-                  pointerEvents="none"
-                  style={{
-                    position: 'absolute',
-                    top: VALUE_ITEM_HEIGHT * 2,
-                    left: 50,
-                    right: 50,
-                    height: VALUE_ITEM_HEIGHT,
-                    backgroundColor: pickerDangerBg,
-                    borderWidth: 2,
-                    borderColor: pickerDangerBorder,
-                    zIndex: 1,
-                    borderLeftWidth: 0,
-                    borderRightWidth: 0,
-                  }}
-                />
-                <ScrollView
-                  ref={valueScrollRef}
-                  style={{ flex: 1 }}
-                  contentOffset={{ x: 0, y: pickerIndex * VALUE_ITEM_HEIGHT }}
-                  onLayout={() => {
-                    valueScrollRef.current?.scrollTo({
-                      y: pickerIndex * VALUE_ITEM_HEIGHT,
-                      animated: false,
-                    });
-                  }}
-                  showsVerticalScrollIndicator={false}
-                  scrollEnabled
-                  nestedScrollEnabled
-                  bounces={false}
-                  overScrollMode="never"
-                  snapToInterval={VALUE_ITEM_HEIGHT}
-                  snapToAlignment="start"
-                  decelerationRate="fast"
-                  contentContainerStyle={{ paddingVertical: VALUE_ITEM_HEIGHT * 2 }}
-                  onScroll={(e) => {
-                    const index = Math.min(valueOptions.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / VALUE_ITEM_HEIGHT)));
-                    const next = valueOptions[index];
-                    if (next !== undefined && Math.abs(next - pickerValue) > 0.001) setPickerValue(next);
-                  }}
-                  scrollEventThrottle={16}
-                >
-                  {valueOptions.map((item) => {
-                    const selected = Math.abs(item - pickerValue) < 0.001;
+        <Modal visible animationType="slide" transparent onRequestClose={closeValuePicker}>
+          <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+            <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}>
+              <Pressable
+                onPress={closeValuePicker}
+                style={{ flex: 1 }}
+              />
+              <View style={{ backgroundColor: colors.surface, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingTop: 24, paddingHorizontal: 24, paddingBottom: 36, ...shadows.md }}>
+                <View style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.bg2, alignSelf: 'center', marginBottom: 20 }} />
+                <Text style={{ fontSize: 18, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 4 }}>{t('log.valueWithUnit', { unit })}</Text>
+                <Text style={{ fontSize: 12, color: colors.t3, textAlign: 'center', marginBottom: 12 }}>
+                  {t('log.normalRange')} · {formatGlucoseRange(valueTarget.low, valueTarget.high, unit)} {unit}
+                </Text>
+                <View style={{ flexDirection: 'row', backgroundColor: colors.bg2, borderRadius: 50, padding: 3, marginBottom: 12 }}>
+                  {(['scroll', 'manual'] as const).map((pickerMode) => {
+                    const active = valuePickerMode === pickerMode;
                     return (
-                      <View key={item} style={{ height: VALUE_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text
-                          style={{
-                            fontSize: selected ? 26 : 18,
-                            fontWeight: selected ? '800' : '600',
-                            color: selected ? pickerDangerColor : colors.t3,
-                            fontVariant: ['tabular-nums'],
-                          }}
-                        >
-                          {unit === 'mmol/L' ? item.toFixed(1) : String(item)}
+                      <TouchableOpacity
+                        key={pickerMode}
+                        onPress={() => switchValuePickerMode(pickerMode)}
+                        activeOpacity={0.8}
+                        style={{ flex: 1, paddingVertical: 7, borderRadius: 50, backgroundColor: active ? colors.green : 'transparent', alignItems: 'center' }}
+                      >
+                        <Text style={{ fontSize: 12, fontWeight: '700', color: active ? colors.white : colors.t3 }}>
+                          {pickerMode === 'scroll' ? t('log.scrollPicker') : t('log.enterManually')}
                         </Text>
-                      </View>
+                      </TouchableOpacity>
                     );
                   })}
-                </ScrollView>
-              </View>
-              <View style={{ flexDirection: 'row', gap: 12 }}>
-                <TouchableOpacity
-                  onPress={() => setShowValuePicker(false)}
-                  style={{ flex: 1, paddingVertical: 14, borderRadius: 9999, backgroundColor: colors.bg2, alignItems: 'center' }}
-                >
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t2 }}>{t('common.cancel')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={confirmValuePicker}
-                  style={{ flex: 2, paddingVertical: 14, borderRadius: 9999, backgroundColor: pickerDangerColor, alignItems: 'center' }}
-                >
-                  <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
-                </TouchableOpacity>
+                </View>
+                {valuePickerMode === 'scroll' ? (
+                  <View style={{ height: VALUE_PICKER_HEIGHT, marginBottom: 16, overflow: 'hidden' }}>
+                    <ScrollView
+                      ref={valueScrollRef}
+                      style={{ flex: 1 }}
+                      contentOffset={{ x: 0, y: pickerIndex * VALUE_ITEM_HEIGHT }}
+                      onLayout={() => {
+                        valueScrollRef.current?.scrollTo({
+                          y: pickerIndex * VALUE_ITEM_HEIGHT,
+                          animated: false,
+                        });
+                      }}
+                      showsVerticalScrollIndicator={false}
+                      scrollEnabled
+                      nestedScrollEnabled
+                      bounces={false}
+                      overScrollMode="never"
+                      snapToInterval={VALUE_ITEM_HEIGHT}
+                      snapToAlignment="start"
+                      decelerationRate="fast"
+                      contentContainerStyle={{ paddingVertical: VALUE_ITEM_HEIGHT * 2 }}
+                      onScroll={(e) => {
+                        const index = Math.min(valueOptions.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / VALUE_ITEM_HEIGHT)));
+                        const next = valueOptions[index];
+                        if (next !== undefined && Math.abs(next - pickerValue) > 0.001) setPickerValue(next);
+                      }}
+                      scrollEventThrottle={16}
+                    >
+                      {valueOptions.map((item) => {
+                        const selected = Math.abs(item - pickerValue) < 0.001;
+                        return (
+                          <View key={item} style={{ height: VALUE_ITEM_HEIGHT, alignItems: 'center', justifyContent: 'center' }}>
+                            <Text
+                              style={{
+                                fontSize: selected ? 26 : 18,
+                                fontWeight: selected ? '800' : '600',
+                                color: selected ? pickerDangerColor : colors.t3,
+                                fontVariant: ['tabular-nums'],
+                              }}
+                            >
+                              {unit === 'mmol/L' ? item.toFixed(1) : String(item)}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </ScrollView>
+                  </View>
+                ) : (
+                  <View style={{ height: VALUE_PICKER_HEIGHT, marginBottom: 16, justifyContent: 'center', paddingHorizontal: 16 }}>
+                    <TextInput
+                      value={manualValue}
+                      onChangeText={handleManualValueChange}
+                      placeholder={t('log.manualValuePlaceholder')}
+                      placeholderTextColor={colors.t4}
+                      keyboardType={unit === 'mmol/L' ? 'decimal-pad' : 'number-pad'}
+                      returnKeyType="done"
+                      onSubmitEditing={confirmValuePicker}
+                      autoFocus
+                      selectTextOnFocus
+                      maxLength={6}
+                      style={{
+                        backgroundColor: colors.bg2,
+                        borderRadius: 18,
+                        paddingVertical: 18,
+                        paddingHorizontal: 18,
+                        fontSize: 32,
+                        fontWeight: '800',
+                        color: pickerDangerColor,
+                        textAlign: 'center',
+                        borderWidth: 2,
+                        borderColor: manualValueInvalid ? colors.red : 'transparent',
+                        fontVariant: ['tabular-nums'],
+                      }}
+                    />
+                    <Text style={{ fontSize: 12, color: manualValueInvalid ? colors.red : colors.t3, textAlign: 'center', marginTop: 10 }}>
+                      {manualValueInvalid
+                        ? t('log.manualValueError', { range: supportedRangeLabel })
+                        : supportedRangeLabel}
+                    </Text>
+                  </View>
+                )}
+                <View style={{ flexDirection: 'row', gap: 12 }}>
+                  <TouchableOpacity
+                    onPress={closeValuePicker}
+                    style={{ flex: 1, paddingVertical: 14, borderRadius: 9999, backgroundColor: colors.bg2, alignItems: 'center' }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: '700', color: colors.t2 }}>{t('common.cancel')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={confirmValuePicker}
+                    style={{ flex: 2, paddingVertical: 14, borderRadius: 9999, backgroundColor: pickerDangerColor, alignItems: 'center' }}
+                  >
+                    <Text style={{ fontSize: 15, fontWeight: '700', color: colors.white }}>{t('log.done')}</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       )}
     </View>

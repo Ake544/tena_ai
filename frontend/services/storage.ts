@@ -5,6 +5,7 @@ const KEYS = {
   ONBOARDING_DONE: 'onboarding_done',
   TARGET_RANGE: 'target_range',
   UNITS: 'units',
+  TEMPERATURE_UNIT: 'temperature_unit',
   NOTIFICATIONS_ENABLED: 'notifications_enabled',
 };
 
@@ -40,6 +41,14 @@ export const storageService = {
 
   async setUnits(units: 'mg/dL' | 'mmol/L') {
     await SecureStore.setItemAsync(KEYS.UNITS, units);
+  },
+
+  async getTemperatureUnit(): Promise<'°C' | '°F'> {
+    return ((await SecureStore.getItemAsync(KEYS.TEMPERATURE_UNIT)) as '°C' | '°F') || '°C';
+  },
+
+  async setTemperatureUnit(unit: '°C' | '°F') {
+    await SecureStore.setItemAsync(KEYS.TEMPERATURE_UNIT, unit);
   },
 
   async getNotificationsEnabled(): Promise<boolean> {

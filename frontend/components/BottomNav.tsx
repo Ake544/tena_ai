@@ -1,4 +1,5 @@
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, LayoutChangeEvent, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import { useTranslation } from 'react-i18next';
 import Svg, { Path, Circle, Line, Polyline } from 'react-native-svg';
@@ -71,10 +72,107 @@ const iconComponents: Record<Tab, typeof HomeIcon> = {
   profile: ProfileIcon,
 };
 
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
+const FLUID_EASING = Easing.bezier(0.22, 1, 0.36, 1);
+
+interface TabItemProps {
+  active: boolean;
+  Icon: typeof HomeIcon;
+  label: string;
+  compactLabels: boolean;
+  accessibilityLabel: string;
+  onPress: () => void;
+}
+
+function TabItem({ active, Icon, label, compactLabels, accessibilityLabel, onPress }: TabItemProps) {
+  const activeProgress = useRef(new Animated.Value(active ? 1 : 0)).current;
+
+  useEffect(() => {
+    const animation = Animated.timing(activeProgress, {
+      toValue: active ? 1 : 0,
+      duration: 200,
+      easing: FLUID_EASING,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [active, activeProgress]);
+
+  const scale = activeProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.05],
+  });
+  const translateY = activeProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, -1.5],
+  });
+
+  return (
+    <TouchableOpacity
+      style={styles.item}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={active ? { selected: true } : {}}
+    >
+      <Animated.View style={[styles.itemContent, { transform: [{ scale }, { translateY }] }]}>
+        <Icon active={active} />
+        {label ? (
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            allowFontScaling={false}
+            style={[styles.label, compactLabels && styles.labelCompact, active && styles.labelActive]}
+          >
+            {label}
+          </Text>
+        ) : null}
+      </Animated.View>
+    </TouchableOpacity>
+  );
+}
+
 export default function BottomNav({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const compactLabels = (i18n.language || '').startsWith('af');
+  const activeIndex = state.index;
+  const indicatorX = useRef(new Animated.Value(0)).current;
+  const indicatorAnimation = useRef<Animated.CompositeAnimation | null>(null);
+  const previousIndex = useRef(activeIndex);
+  const [itemWidth, setItemWidth] = useState(0);
+
+  useEffect(() => {
+    if (itemWidth <= 0) return;
+    const toValue = activeIndex * itemWidth;
+    indicatorAnimation.current?.stop();
+
+    if (previousIndex.current === activeIndex) {
+      indicatorX.setValue(toValue);
+      return;
+    }
+
+    const animation = Animated.timing(indicatorX, {
+      toValue,
+      duration: 260,
+      easing: FLUID_EASING,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    });
+    indicatorAnimation.current = animation;
+    animation.start();
+    previousIndex.current = activeIndex;
+
+    return () => animation.stop();
+  }, [activeIndex, indicatorX, itemWidth]);
+
+  const handleRowLayout = (event: LayoutChangeEvent) => {
+    const nextWidth = (event.nativeEvent.layout.width - 16) / state.routes.length;
+    if (nextWidth > 0 && Math.abs(nextWidth - itemWidth) > 0.5) {
+      setItemWidth(nextWidth);
+    }
+  };
 
   return (
     <View pointerEvents="box-none" style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 10) }]}>
@@ -86,11 +184,23 @@ export default function BottomNav({ state, descriptors, emitter, navigateToTab }
           style={StyleSheet.absoluteFill}
         />
         <View pointerEvents="none" style={styles.tint} />
-        <View style={styles.row}>
+        <View style={styles.row} onLayout={handleRowLayout}>
+          {itemWidth > 0 && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.indicator,
+                {
+                  width: itemWidth,
+                  transform: [{ translateX: indicatorX }],
+                },
+              ]}
+            />
+          )}
           {state.routes.map((route, index) => {
             const { options } = descriptors[route.key];
             const key = route.name as Tab;
-            const isActive = state.index === index;
+            const isActive = activeIndex === index;
             const Icon = iconComponents[key];
             const label = tabKeys.includes(key) ? t(`tabs.${key}`) : '';
 
@@ -106,28 +216,15 @@ export default function BottomNav({ state, descriptors, emitter, navigateToTab }
             };
 
             return (
-              <TouchableOpacity
+              <TabItem
                 key={route.key}
-                style={[styles.item, isActive && styles.itemActive]}
-                onPress={onPress}
-                activeOpacity={0.75}
-                accessibilityRole="button"
+                active={isActive}
+                Icon={Icon}
+                label={label}
+                compactLabels={compactLabels}
                 accessibilityLabel={options.tabBarAccessibilityLabel || label}
-                accessibilityState={isActive ? { selected: true } : {}}
-              >
-                <Icon active={isActive} />
-                {label ? (
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    allowFontScaling={false}
-                    style={[styles.label, compactLabels && styles.labelCompact, isActive && styles.labelActive]}
-                  >
-                    {label}
-                  </Text>
-                ) : null}
-              </TouchableOpacity>
+                onPress={onPress}
+              />
             );
           })}
         </View>
@@ -174,17 +271,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 8,
   },
+  indicator: {
+    position: 'absolute',
+    left: 8,
+    top: 8,
+    bottom: 8,
+    borderRadius: 24,
+    backgroundColor: 'rgba(11,77,59,0.10)',
+  },
   item: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
     paddingVertical: 8,
     paddingHorizontal: 2,
     borderRadius: 24,
   },
-  itemActive: {
-    backgroundColor: 'rgba(11,77,59,0.10)',
+  itemContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
   },
   label: {
     width: '100%',
