@@ -269,75 +269,14 @@ jobs:
           VPS_PORT: ${{ secrets.VPS_PORT || '22' }}
         run: |
           set -euo pipefail
+          scp -P "$VPS_PORT" -i ~/.ssh/tena_deploy \
+            -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            .github/scripts/deploy-backend.sh \
+            "${VPS_USER}@${VPS_HOST}:/tmp/tena-deploy-${GITHUB_SHA}.sh"
           ssh -p "$VPS_PORT" -i ~/.ssh/tena_deploy \
             -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             "${VPS_USER}@${VPS_HOST}" \
-            "bash -s -- '/tmp/tena-backend-${GITHUB_SHA}.tar.gz' '${GITHUB_SHA}'" <<'REMOTE'
-          set -euo pipefail
-          ARCHIVE="$1"
-          SHA="$2"
-
-          if ! sudo -n true 2>/dev/null; then
-            echo "Passwordless sudo is required for ${USER} on the deployment server." >&2
-            exit 1
-          fi
-
-          ARCHIVE_FILES="$(tar -tzf "$ARCHIVE")"
-          if ! grep -q '^backend/docker-compose.prod.yml$' <<< "$ARCHIVE_FILES"; then
-            echo "Invalid release archive: docker-compose.prod.yml is missing." >&2
-            exit 1
-          fi
-          if grep -Eq '(^|/)\.env$|(^|/)\.env\.(local|production|development|test)$|(^|/)certbot(/|$)' <<< "$ARCHIVE_FILES"; then
-            echo "Refusing to deploy an archive containing protected .env or certbot files." >&2
-            exit 1
-          fi
-
-          trap 'rm -f "$ARCHIVE"' EXIT
-
-          sudo mkdir -p /opt/tena
-          sudo tar -xzf "$ARCHIVE" -C /opt/tena
-
-          cd /opt/tena/backend
-          COMPOSE="docker compose -f docker-compose.prod.yml"
-
-          sudo $COMPOSE up -d postgres redis
-          READY=false
-          for _ in $(seq 1 30); do
-            if sudo $COMPOSE exec -T postgres pg_isready -U postgres -d tenachin_ai >/dev/null 2>&1 \
-              && sudo $COMPOSE exec -T redis redis-cli ping >/dev/null 2>&1; then
-              READY=true
-              break
-            fi
-            sleep 2
-          done
-          if [ "$READY" != "true" ]; then
-            echo "PostgreSQL and Redis did not become ready." >&2
-            exit 1
-          fi
-
-          sudo $COMPOSE build --no-cache backend
-          sudo $COMPOSE run --rm backend alembic upgrade head
-          sudo $COMPOSE up -d --no-build --force-recreate --no-deps backend
-
-          sudo $COMPOSE exec -T nginx nginx -t
-          sudo $COMPOSE exec -T nginx nginx -s reload
-
-          HEALTHY=false
-          for _ in $(seq 1 30); do
-            if curl -fsSk https://localhost/health 2>/dev/null | grep -q '"status":"ok"'; then
-              HEALTHY=true
-              break
-            fi
-            sleep 2
-          done
-          if [ "$HEALTHY" != "true" ]; then
-            echo "Backend health check failed. Recent backend logs:" >&2
-            sudo $COMPOSE logs --tail=100 backend >&2 || true
-            exit 1
-          fi
-
-          echo "Backend deployed successfully (${SHA})."
-          REMOTE
+            "sed -i 's/\r$//' /tmp/tena-deploy-${GITHUB_SHA}.sh && bash /tmp/tena-deploy-${GITHUB_SHA}.sh '/tmp/tena-backend-${GITHUB_SHA}.tar.gz' '${GITHUB_SHA}'"
 
   deploy-landing:
     name: Deploy landing site to Vercel
