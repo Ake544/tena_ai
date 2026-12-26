@@ -315,9 +315,9 @@ jobs:
             exit 1
           fi
 
-          sudo $COMPOSE build backend
+          sudo $COMPOSE build --no-cache backend
           sudo $COMPOSE run --rm backend alembic upgrade head
-          sudo $COMPOSE up -d --no-build
+          sudo $COMPOSE up -d --no-build --force-recreate --no-deps backend
 
           sudo $COMPOSE exec -T nginx nginx -t
           sudo $COMPOSE exec -T nginx nginx -s reload
